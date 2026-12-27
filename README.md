@@ -360,6 +360,22 @@ win.connect("close-request", () => {
 
 With standard `app.run()`, the window close is handled automatically by GTK.
 
+### Threads: Keep GTK on the Main Thread
+
+GTK isn't thread-safe: every GTK call must come from the same thread. Make that
+the main thread.
+
+- macOS only allows windows there.
+- On Linux, GTK works on another thread, such as a `Worker`'s, but the program
+  can crash as it exits, while that thread's graphics are being cleaned up.
+  `deno test` also runs tests on a thread of its own, so tests that use GTK can
+  crash this way after they all pass. This repository's own tests run on the
+  main thread instead: see `test/run_deno.ts`.
+
+For heavy work, do the work in a `Worker`, send the result back with
+`postMessage()`, and update the widgets on the main thread. `EventLoop` follows
+this rule: its other thread only waits for events and never calls GTK.
+
 ## API Highlights
 
 ### Creating Widgets

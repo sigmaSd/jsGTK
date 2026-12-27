@@ -114,6 +114,10 @@ The library loading uses these soname versions:
   `adw_init()` automatically when loaded, with a guard against double
   initialization.
 
+- **GTK stays on the main thread**: `deno test` uses a thread of its own, which
+  macOS doesn't allow and which can crash at exit on Linux. Run the suite with
+  `deno task test`, not `deno test`.
+
 ## Current State
 
 ✅ Working:

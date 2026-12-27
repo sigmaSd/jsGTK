@@ -1,5 +1,8 @@
-// Deno's worker-based test runner conflicts with AppKit's main-thread event loop.
-if (Deno.build.os !== "darwin" && Deno.args[0] !== "--main-thread") {
+// `deno test` runs the tests on a thread of its own. On macOS, AppKit needs the
+// main thread. On Linux, the program can crash as it exits, after every test
+// passed, seemingly when that thread and the process clean up OpenGL at once.
+// So there, the tests run here, on the main thread.
+if (Deno.build.os === "windows" && Deno.args[0] !== "--main-thread") {
   const test = new Deno.Command(Deno.execPath(), {
     args: [
       "test",

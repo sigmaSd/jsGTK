@@ -36,8 +36,10 @@ deno task test
 On Linux, `xvfb-run -a deno task test` runs the Deno, Bun, and Node tests on an
 isolated X11 display.
 
-On macOS, the Deno suite runs on the process's main thread so GTK can poll
-AppKit events.
+On Linux and macOS, `test/run_deno.ts` runs the Deno suite on the process's main
+thread, not through `deno test`, which runs tests on a thread of its own. macOS
+needs the main thread to poll AppKit events. On Linux, `deno test` sometimes
+crashed as it exited, after every test had passed.
 
 The Node command uses `--test-force-exit` because native GTK tests can finish
 their assertions while the runner remains in shutdown.
