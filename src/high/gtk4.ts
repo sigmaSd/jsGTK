@@ -131,6 +131,8 @@ import {
   switchMethods,
   type TextBufferMethods,
   textBufferMethods,
+  type TextTagMethods,
+  textTagMethods,
   type TextureMethods,
   textureMethods,
   type TextViewMethods,
@@ -150,7 +152,9 @@ import {
 } from "./generated/gtk4.ts";
 import {
   applyGenerated,
+  borrowed,
   type Counting,
+  cstrOrNull,
   ErrorSlot,
   owned,
   Refcounted,
@@ -3181,9 +3185,25 @@ export class Switch extends Widget {
 export interface Switch extends SwitchMethods {}
 applyGenerated(Switch, switchMethods, "GtkSwitch");
 
-export class TextBuffer extends GObject {
-  constructor(ptr: Deno.PointerValue) {
+/**
+ * A tag that styles ranges of a `TextBuffer`, made by
+ * `TextBuffer.createTag()`. Its buffer owns it: use it while the buffer is
+ * alive, and don't `unref()` it.
+ */
+export class TextTag extends GObject {
+  private constructor(ptr: Deno.PointerValue) {
     super(ptr);
+  }
+}
+
+// Methods generated from GIR; the ones above take precedence.
+export interface TextTag extends TextTagMethods {}
+applyGenerated(TextTag, textTagMethods, "GtkTextTag");
+
+export class TextBuffer extends GObject {
+  /** Create an empty buffer, or wrap an existing one. */
+  constructor(ptr?: Deno.PointerValue) {
+    super(ptr === undefined ? gtk4.symbols.gtk_text_buffer_new(null) : ptr);
   }
 
   setText(text: string, len: number): void {
@@ -3284,29 +3304,37 @@ export class TextBuffer extends GObject {
     return iter;
   }
 
-  createTag(
-    tagName: string,
-    propertyName: string,
-    propertyValue: string,
-  ): void {
-    gtk4.symbols.gtk_text_buffer_create_tag(
-      this.ptr,
-      cstr(tagName),
-      cstr(propertyName),
-      cstr(propertyValue),
-      null,
+  /**
+   * Create a tag and add it to the buffer's tag table. `properties` are
+   * pairs of a `GtkTextTag` property name and its value:
+   * `createTag("error", "foreground", "red", "weight", 700)`. A null name
+   * makes an anonymous tag. Throws if the buffer already has a tag with this
+   * name.
+   */
+  createTag(tagName: string | null, ...properties: unknown[]): TextTag {
+    if (properties.length % 2) {
+      throw new TypeError("createTag takes pairs of property name and value");
+    }
+    // The properties are set one by one: the C function takes them as
+    // variadic arguments, whose types and calling convention FFI can't follow.
+    const tag = borrowed<TextTag>(
+      gtk4.symbols.gtk_text_buffer_create_tag(
+        this.ptr,
+        cstrOrNull(tagName),
+        null,
+        null,
+        null,
+      ),
     );
+    if (!tag) throw new Error(`Could not create the text tag "${tagName}"`);
+    for (let i = 0; i < properties.length; i += 2) {
+      tag.setProperty(String(properties[i]), properties[i + 1]);
+    }
+    return tag;
   }
 
-  createTagEmpty(tagName: string): GObject {
-    const ptr = gtk4.symbols.gtk_text_buffer_create_tag(
-      this.ptr,
-      cstr(tagName),
-      null,
-      null,
-      null,
-    );
-    return new GObject(ptr);
+  createTagEmpty(tagName: string): TextTag {
+    return this.createTag(tagName);
   }
 
   applyTagByName(

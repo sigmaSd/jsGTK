@@ -13,9 +13,18 @@ import {
   ListBoxRow,
   Orientation,
   Switch,
+  TextBuffer,
+  TextTag,
+  TextView,
 } from "../src/high/gtk4.ts";
 import { Toast, ToastPriority } from "../src/high/adw.ts";
 import { File } from "../src/high/gio.ts";
+import {
+  G_TYPE_BOOLEAN,
+  G_TYPE_DOUBLE,
+  G_TYPE_INT,
+  G_TYPE_STRING,
+} from "../src/high/gobject.ts";
 import { EventLoop } from "../src/high/eventloop.ts";
 import { GError } from "../src/high/glib.ts";
 
@@ -158,3 +167,101 @@ Deno.test("Async methods return promises", testOptions, async () => {
     await running;
   }
 });
+
+Deno.test("A TextBuffer can be created without a view", testOptions, () => {
+  const buffer = new TextBuffer();
+  buffer.setText("standalone", -1);
+  const view = new TextView();
+  view.setBuffer(buffer);
+  const { start, end } = view.getBuffer().getBounds();
+  assertEquals(
+    view.getBuffer().getText(start, end, false),
+    "standalone",
+    "The view shows the buffer",
+  );
+});
+
+Deno.test("createTag returns a tag that can be applied", testOptions, () => {
+  const buffer = new TextBuffer();
+  buffer.setText("Hello", -1);
+  const tag = buffer.createTag(
+    "highlight",
+    "foreground",
+    "#cc0000",
+    "weight",
+    700,
+    "scale",
+    1.5,
+    "strikethrough",
+    true,
+  );
+  assert(tag instanceof TextTag, "The tag has its own class");
+  assertEquals(tag.getProperty("name", G_TYPE_STRING), "highlight", "Name");
+  assertEquals(
+    tag.getProperty("foreground-set", G_TYPE_BOOLEAN),
+    true,
+    "String property",
+  );
+  assertEquals(tag.getProperty("weight", G_TYPE_INT), 700, "Integer property");
+  assertEquals(tag.getProperty("scale", G_TYPE_DOUBLE), 1.5, "Double property");
+  assertEquals(
+    tag.getProperty("strikethrough", G_TYPE_BOOLEAN),
+    true,
+    "Boolean property",
+  );
+
+  const events: string[] = [];
+  buffer.onApplyTag((applied) => {
+    events.push(`apply ${applied.equals(tag)}`);
+  });
+  buffer.onRemoveTag((removed) => {
+    events.push(`remove ${removed.equals(tag)}`);
+  });
+  const { start, end } = buffer.getBounds();
+  buffer.applyTag(tag, start, end);
+  buffer.removeTag(tag, start, end);
+  assertEquals(events.join(), "apply true,remove true", "Tag signals");
+});
+
+Deno.test("createTag without a name or properties", testOptions, () => {
+  const buffer = new TextBuffer();
+  const anonymous = buffer.createTag(null, "weight", 700);
+  assertEquals(anonymous.getProperty("weight", G_TYPE_INT), 700, "Weight");
+  const empty = buffer.createTagEmpty("empty");
+  assertEquals(empty.getProperty("name", G_TYPE_STRING), "empty", "Name");
+  let error: unknown;
+  try {
+    buffer.createTag("odd", "weight");
+  } catch (e) {
+    error = e;
+  }
+  assert(error instanceof TypeError, "A property without a value is refused");
+});
+
+Deno.test(
+  "Generated methods take a TextBuffer's iterators",
+  testOptions,
+  () => {
+    const buffer = new TextBuffer();
+    buffer.setText("Hello world", -1);
+    buffer.selectRange(buffer.getStartIter(), buffer.getIterAtOffset(5));
+    assert(buffer.getHasSelection(), "The range is selected");
+    buffer.placeCursor(buffer.getEndIter());
+    assert(!buffer.getHasSelection(), "Placing the cursor clears it");
+    assertEquals(
+      buffer.getSlice(buffer.getStartIter(), buffer.getIterAtOffset(5), false),
+      "Hello",
+      "Slice",
+    );
+
+    // An iterator a signal lends is a pointer, and is taken as well.
+    let deleted = "";
+    buffer.onDeleteRange((start, end) => {
+      deleted = buffer.getSlice(start, end, false);
+    });
+    buffer.delete(buffer.getIterAtOffset(5), buffer.getEndIter());
+    assertEquals(deleted, " world", "Text the signal's iterators span");
+    const { start, end } = buffer.getBounds();
+    assertEquals(buffer.getText(start, end, false), "Hello", "Text left");
+  },
+);

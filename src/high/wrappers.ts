@@ -184,6 +184,18 @@ export function cstrOrNull(text: string | null): Uint8Array | null {
   return text === null ? null : cstr(text);
 }
 
+/**
+ * The pointer to a struct argument the caller may hold in its own memory, as
+ * `TextBuffer`'s methods return iterators, or that GTK lent as a pointer.
+ */
+export function structPointer(
+  struct: Uint8Array | Deno.PointerValue,
+): Deno.PointerValue {
+  return struct instanceof Uint8Array
+    ? Deno.UnsafePointer.of(struct as BufferSource)
+    : struct;
+}
+
 /** An error GLib reported through a `GError`. */
 export class GError extends Error {
   /** The error domain, e.g. `g-io-error-quark`. */

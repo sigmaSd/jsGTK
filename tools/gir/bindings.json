@@ -28,15 +28,15 @@
     },
     "Gtk-4.0.gir": {
       "namespace": "Gtk",
-      "package": "GTK 4.24.1"
+      "package": "GTK 4.24.2"
     },
     "Gdk-4.0.gir": {
       "namespace": "Gdk",
-      "package": "GTK 4.24.1"
+      "package": "GTK 4.24.2"
     },
     "Gsk-4.0.gir": {
       "namespace": "Gsk",
-      "package": "GTK 4.24.1"
+      "package": "GTK 4.24.2"
     },
     "Pango-1.0.gir": {
       "namespace": "Pango",
@@ -672,6 +672,7 @@
         "gtk_text_view_set_cursor_visible",
         "gtk_text_view_scroll_to_mark",
         "gtk_text_view_scroll_to_iter",
+        "gtk_text_buffer_new",
         "gtk_text_buffer_set_text",
         "gtk_text_buffer_insert",
         "gtk_text_buffer_create_mark",
@@ -884,6 +885,7 @@
           "StringList": {},
           "Switch": {},
           "TextBuffer": {},
+          "TextTag": {},
           "TextView": {},
           "ToggleButton": {},
           "Widget": {},

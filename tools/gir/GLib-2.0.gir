@@ -744,6 +744,7 @@
     </callback>
     <record name="PollFD" c:type="GPollFD" glib:type-name="GPollFD" glib:get-type="g_pollfd_get_type" c:symbol-prefix="pollfd"/>
     <record name="SList" c:type="GSList"/>
+    <record name="String" c:type="GString" glib:type-name="GString" glib:get-type="g_gstring_get_type" c:symbol-prefix="gstring"/>
     <callback name="CompareDataFunc" c:type="GCompareDataFunc">
       <return-value transfer-ownership="none">
         <type name="gint" c:type="gint"/>

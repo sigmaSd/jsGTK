@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <repository version="1.2" xmlns:c="http://www.gtk.org/introspection/c/1.0" xmlns:glib="http://www.gtk.org/introspection/glib/1.0" xmlns="http://www.gtk.org/introspection/core/1.0">
-  <!-- Signature-only snapshot of Gtk-4.0.gir from GTK 4.24.1. -->
-  <!-- Upstream SHA-256 e22aea275cb5ea5d74283a5d49ec828d25a32de629d28927d8b93fa31f0963f2 -->
+  <!-- Signature-only snapshot of Gtk-4.0.gir from GTK 4.24.2. -->
+  <!-- Upstream SHA-256 dce2526aec573e493a57ec13720b738a064f3f7795393422d7561a29e3e271b8 -->
   <namespace name="Gtk" version="4.0">
     <interface name="Accessible" c:symbol-prefix="accessible" c:type="GtkAccessible" version="4.10" glib:type-name="GtkAccessible" glib:get-type="gtk_accessible_get_type" glib:type-struct="AccessibleInterface">
       <method name="announce" c:identifier="gtk_accessible_announce" version="4.14">
@@ -5832,7 +5832,7 @@ of the frame as a title.
         </return-value>
       </constructor>
       <glib:signal name="pressed" when="last">
-        <doc xml:space="preserve" filename="gtk/gtkgestureclick.c" line="338">
+        <doc xml:space="preserve" filename="gtk/gtkgestureclick.c" line="349">
           Emitted whenever a button or touch press happens.
         </doc>
         <return-value transfer-ownership="none">
@@ -5851,7 +5851,7 @@ of the frame as a title.
         </parameters>
       </glib:signal>
       <glib:signal name="released" when="last">
-        <doc xml:space="preserve" filename="gtk/gtkgestureclick.c" line="360">
+        <doc xml:space="preserve" filename="gtk/gtkgestureclick.c" line="371">
           Emitted when a button or touch is released.
 
 @n_press will report the number of press that is paired to
@@ -5875,7 +5875,7 @@ will only start over at the next press.
         </parameters>
       </glib:signal>
       <glib:signal name="stopped" when="last">
-        <doc xml:space="preserve" filename="gtk/gtkgestureclick.c" line="387">
+        <doc xml:space="preserve" filename="gtk/gtkgestureclick.c" line="398">
           Emitted whenever any time/distance threshold has been exceeded.
         </doc>
         <return-value transfer-ownership="none">
@@ -5883,7 +5883,7 @@ will only start over at the next press.
         </return-value>
       </glib:signal>
       <glib:signal name="unpaired-release" when="last">
-        <doc xml:space="preserve" filename="gtk/gtkgestureclick.c" line="401">
+        <doc xml:space="preserve" filename="gtk/gtkgestureclick.c" line="412">
           Emitted whenever the gesture receives a release
 event that had no previous corresponding press.
 
@@ -14242,6 +14242,16 @@ default handler from running.
       <implements name="ConstraintTarget"/>
     </class>
     <class name="TextBuffer" c:symbol-prefix="text_buffer" c:type="GtkTextBuffer" parent="GObject.Object" glib:type-name="GtkTextBuffer" glib:get-type="gtk_text_buffer_get_type" glib:type-struct="TextBufferClass">
+      <constructor name="new" c:identifier="gtk_text_buffer_new">
+        <return-value transfer-ownership="full">
+          <type name="TextBuffer" c:type="GtkTextBuffer*"/>
+        </return-value>
+        <parameters>
+          <parameter name="table" transfer-ownership="none" nullable="1" allow-none="1">
+            <type name="TextTagTable" c:type="GtkTextTagTable*"/>
+          </parameter>
+        </parameters>
+      </constructor>
       <method name="add_commit_notify" c:identifier="gtk_text_buffer_add_commit_notify" version="4.16">
         <doc xml:space="preserve" filename="gtk/gtktextbuffer.c" line="5855">
           Adds a [callback@Gtk.TextBufferCommitNotify] to be called when a change
@@ -16108,6 +16118,70 @@ been grouped together.
         </parameters>
       </method>
     </record>
+    <class name="TextTag" c:symbol-prefix="text_tag" c:type="GtkTextTag" parent="GObject.Object" glib:type-name="GtkTextTag" glib:get-type="gtk_text_tag_get_type" glib:type-struct="TextTagClass">
+      <method name="changed" c:identifier="gtk_text_tag_changed">
+        <doc xml:space="preserve" filename="gtk/gtktexttag.c" line="2533">
+          Emits the [signal@Gtk.TextTagTable::tag-changed] signal on the
+`GtkTextTagTable` where the tag is included.
+
+The signal is already emitted when setting a `GtkTextTag` property.
+This function is useful for a `GtkTextTag` subclass.
+        </doc>
+        <return-value transfer-ownership="none">
+          <type name="none" c:type="void"/>
+        </return-value>
+        <parameters>
+          <instance-parameter name="tag" transfer-ownership="none">
+            <type name="TextTag" c:type="GtkTextTag*"/>
+          </instance-parameter>
+          <parameter name="size_changed" transfer-ownership="none">
+            <type name="gboolean" c:type="gboolean"/>
+          </parameter>
+        </parameters>
+      </method>
+      <method name="get_priority" c:identifier="gtk_text_tag_get_priority">
+        <doc xml:space="preserve" filename="gtk/gtktexttag.c" line="2459">
+          Get the tag priority.
+        </doc>
+        <return-value transfer-ownership="none">
+          <type name="gint" c:type="int"/>
+        </return-value>
+        <parameters>
+          <instance-parameter name="tag" transfer-ownership="none">
+            <type name="TextTag" c:type="GtkTextTag*"/>
+          </instance-parameter>
+        </parameters>
+      </method>
+      <method name="set_priority" c:identifier="gtk_text_tag_set_priority">
+        <doc xml:space="preserve" filename="gtk/gtktexttag.c" line="2475">
+          Sets the priority of a `GtkTextTag`.
+
+Valid priorities start at 0 and go to one less than
+[method@Gtk.TextTagTable.get_size]. Each tag in a table
+has a unique priority; setting the priority of one tag shifts
+the priorities of all the other tags in the table to maintain
+a unique priority for each tag.
+
+Higher priority tags “win” if two tags both set the same text
+attribute. When adding a tag to a tag table, it will be assigned
+the highest priority in the table by default; so normally the
+precedence of a set of tags is the order in which they were added
+to the table, or created with [method@Gtk.TextBuffer.create_tag],
+which adds the tag to the buffer’s table automatically.
+        </doc>
+        <return-value transfer-ownership="none">
+          <type name="none" c:type="void"/>
+        </return-value>
+        <parameters>
+          <instance-parameter name="tag" transfer-ownership="none">
+            <type name="TextTag" c:type="GtkTextTag*"/>
+          </instance-parameter>
+          <parameter name="priority" transfer-ownership="none">
+            <type name="gint" c:type="int"/>
+          </parameter>
+        </parameters>
+      </method>
+    </class>
     <class name="TextView" c:symbol-prefix="text_view" c:type="GtkTextView" parent="Widget" glib:type-name="GtkTextView" glib:get-type="gtk_text_view_get_type" glib:type-struct="TextViewClass">
       <constructor name="new" c:identifier="gtk_text_view_new">
         <return-value transfer-ownership="none">
@@ -16276,7 +16350,7 @@ See [method@Gtk.TextView.set_accepts_tab].
         </parameters>
       </method>
       <method name="get_bottom_margin" c:identifier="gtk_text_view_get_bottom_margin" glib:get-property="bottom-margin">
-        <doc xml:space="preserve" filename="gtk/gtktextview.c" line="3791">
+        <doc xml:space="preserve" filename="gtk/gtktextview.c" line="3789">
           Gets the bottom margin for text in the @text_view.
         </doc>
         <return-value transfer-ownership="none">
@@ -16289,7 +16363,7 @@ See [method@Gtk.TextView.set_accepts_tab].
         </parameters>
       </method>
       <method name="get_buffer" c:identifier="gtk_text_view_get_buffer" glib:get-property="buffer">
-        <doc xml:space="preserve" filename="gtk/gtktextview.c" line="2352">
+        <doc xml:space="preserve" filename="gtk/gtktextview.c" line="2350">
           Returns the `GtkTextBuffer` being displayed by this text view.
 
 The reference count on the buffer is not incremented; the caller
@@ -16305,7 +16379,7 @@ of this function won’t own a new reference.
         </parameters>
       </method>
       <method name="get_cursor_visible" c:identifier="gtk_text_view_get_cursor_visible" glib:get-property="cursor-visible">
-        <doc xml:space="preserve" filename="gtk/gtktextview.c" line="3967">
+        <doc xml:space="preserve" filename="gtk/gtktextview.c" line="3965">
           Find out whether the cursor should be displayed.
         </doc>
         <return-value transfer-ownership="none">
@@ -16318,7 +16392,7 @@ of this function won’t own a new reference.
         </parameters>
       </method>
       <method name="get_editable" c:identifier="gtk_text_view_get_editable" glib:get-property="editable">
-        <doc xml:space="preserve" filename="gtk/gtktextview.c" line="3384">
+        <doc xml:space="preserve" filename="gtk/gtktextview.c" line="3382">
           Returns the default editability of the `GtkTextView`.
 
 Tags in the buffer may override this setting for some ranges of text.
@@ -16347,7 +16421,7 @@ or %NULL if none has been set.
         </parameters>
       </method>
       <method name="get_gutter" c:identifier="gtk_text_view_get_gutter">
-        <doc xml:space="preserve" filename="gtk/gtktextview.c" line="4627">
+        <doc xml:space="preserve" filename="gtk/gtktextview.c" line="4625">
           Gets a `GtkWidget` that has previously been set as gutter.
 
 See [method@Gtk.TextView.set_gutter].
@@ -16368,7 +16442,7 @@ See [method@Gtk.TextView.set_gutter].
         </parameters>
       </method>
       <method name="get_indent" c:identifier="gtk_text_view_get_indent" glib:get-property="indent">
-        <doc xml:space="preserve" filename="gtk/gtktextview.c" line="3840">
+        <doc xml:space="preserve" filename="gtk/gtktextview.c" line="3838">
           Gets the default indentation of paragraphs in @text_view.
 
 Tags in the view’s buffer may override the default.
@@ -16410,7 +16484,7 @@ The indentation may be negative.
         </parameters>
       </method>
       <method name="get_justification" c:identifier="gtk_text_view_get_justification" glib:get-property="justification">
-        <doc xml:space="preserve" filename="gtk/gtktextview.c" line="3591">
+        <doc xml:space="preserve" filename="gtk/gtktextview.c" line="3589">
           Gets the default justification of paragraphs in @text_view.
 
 Tags in the buffer may override the default.
@@ -16425,7 +16499,7 @@ Tags in the buffer may override the default.
         </parameters>
       </method>
       <method name="get_left_margin" c:identifier="gtk_text_view_get_left_margin" glib:get-property="left-margin">
-        <doc xml:space="preserve" filename="gtk/gtktextview.c" line="3643">
+        <doc xml:space="preserve" filename="gtk/gtktextview.c" line="3641">
           Gets the default left margin size of paragraphs in the @text_view.
 
 Tags in the buffer may override the default.
@@ -16482,7 +16556,7 @@ The context may be replaced when CSS changes occur.
         </parameters>
       </method>
       <method name="get_pixels_above_lines" c:identifier="gtk_text_view_get_pixels_above_lines" glib:get-property="pixels-above-lines">
-        <doc xml:space="preserve" filename="gtk/gtktextview.c" line="3435">
+        <doc xml:space="preserve" filename="gtk/gtktextview.c" line="3433">
           Gets the default number of pixels to put above paragraphs.
 
 Adding this function with [method@Gtk.TextView.get_pixels_below_lines]
@@ -16498,7 +16572,7 @@ is equal to the line space between each paragraph.
         </parameters>
       </method>
       <method name="get_pixels_below_lines" c:identifier="gtk_text_view_get_pixels_below_lines" glib:get-property="pixels-below-lines">
-        <doc xml:space="preserve" filename="gtk/gtktextview.c" line="3488">
+        <doc xml:space="preserve" filename="gtk/gtktextview.c" line="3486">
           Gets the default number of pixels to put below paragraphs.
 
 The line space is the sum of the value returned by this function and
@@ -16514,7 +16588,7 @@ the value returned by [method@Gtk.TextView.get_pixels_above_lines].
         </parameters>
       </method>
       <method name="get_pixels_inside_wrap" c:identifier="gtk_text_view_get_pixels_inside_wrap" glib:get-property="pixels-inside-wrap">
-        <doc xml:space="preserve" filename="gtk/gtktextview.c" line="3541">
+        <doc xml:space="preserve" filename="gtk/gtktextview.c" line="3539">
           Gets the default number of pixels to put between wrapped lines
 inside a paragraph.
         </doc>
@@ -16528,7 +16602,7 @@ inside a paragraph.
         </parameters>
       </method>
       <method name="get_right_margin" c:identifier="gtk_text_view_get_right_margin" glib:get-property="right-margin">
-        <doc xml:space="preserve" filename="gtk/gtktextview.c" line="3695">
+        <doc xml:space="preserve" filename="gtk/gtktextview.c" line="3693">
           Gets the default right margin for text in @text_view.
 
 Tags in the buffer may override the default.
@@ -16559,7 +16633,7 @@ The context may be replaced when CSS changes occur.
         </parameters>
       </method>
       <method name="get_top_margin" c:identifier="gtk_text_view_get_top_margin" glib:get-property="top-margin">
-        <doc xml:space="preserve" filename="gtk/gtktextview.c" line="3746">
+        <doc xml:space="preserve" filename="gtk/gtktextview.c" line="3744">
           Gets the top margin for text in the @text_view.
         </doc>
         <return-value transfer-ownership="none">
@@ -16572,7 +16646,7 @@ The context may be replaced when CSS changes occur.
         </parameters>
       </method>
       <method name="get_wrap_mode" c:identifier="gtk_text_view_get_wrap_mode" glib:get-property="wrap-mode">
-        <doc xml:space="preserve" filename="gtk/gtktextview.c" line="3310">
+        <doc xml:space="preserve" filename="gtk/gtktextview.c" line="3308">
           Gets the line wrapping for the view.
         </doc>
         <return-value transfer-ownership="none">
@@ -16585,7 +16659,7 @@ The context may be replaced when CSS changes occur.
         </parameters>
       </method>
       <method name="move_mark_onscreen" c:identifier="gtk_text_view_move_mark_onscreen">
-        <doc xml:space="preserve" filename="gtk/gtktextview.c" line="3181">
+        <doc xml:space="preserve" filename="gtk/gtktextview.c" line="3179">
           Moves a mark within the buffer so that it's
 located within the currently-visible text area.
         </doc>
@@ -16656,7 +16730,7 @@ is moved off of the end of a run.
         </parameters>
       </method>
       <method name="place_cursor_onscreen" c:identifier="gtk_text_view_place_cursor_onscreen">
-        <doc xml:space="preserve" filename="gtk/gtktextview.c" line="4005">
+        <doc xml:space="preserve" filename="gtk/gtktextview.c" line="4003">
           Moves the cursor to the currently visible region of the
 buffer.
         </doc>
@@ -16686,7 +16760,7 @@ buffer.
         </parameters>
       </method>
       <method name="reset_cursor_blink" c:identifier="gtk_text_view_reset_cursor_blink">
-        <doc xml:space="preserve" filename="gtk/gtktextview.c" line="3983">
+        <doc xml:space="preserve" filename="gtk/gtktextview.c" line="3981">
           Ensures that the cursor is shown.
 
 This also resets the time that it will stay blinking (or
@@ -16722,7 +16796,7 @@ would confuse on-going input method behavior.
         </parameters>
       </method>
       <method name="scroll_mark_onscreen" c:identifier="gtk_text_view_scroll_mark_onscreen">
-        <doc xml:space="preserve" filename="gtk/gtktextview.c" line="3147">
+        <doc xml:space="preserve" filename="gtk/gtktextview.c" line="3145">
           Scrolls @text_view the minimum distance such that @mark is contained
 within the visible area of the widget.
         </doc>
@@ -16739,7 +16813,7 @@ within the visible area of the widget.
         </parameters>
       </method>
       <method name="scroll_to_iter" c:identifier="gtk_text_view_scroll_to_iter">
-        <doc xml:space="preserve" filename="gtk/gtktextview.c" line="2794">
+        <doc xml:space="preserve" filename="gtk/gtktextview.c" line="2792">
           Scrolls @text_view so that @iter is on the screen in the position
 indicated by @xalign and @yalign.
 
@@ -16781,7 +16855,7 @@ scrolled to after line validation.
         </parameters>
       </method>
       <method name="scroll_to_mark" c:identifier="gtk_text_view_scroll_to_mark">
-        <doc xml:space="preserve" filename="gtk/gtktextview.c" line="3095">
+        <doc xml:space="preserve" filename="gtk/gtktextview.c" line="3093">
           Scrolls @text_view so that @mark is on the screen in the position
 indicated by @xalign and @yalign.
 
@@ -16838,7 +16912,7 @@ Focus can always be moved using &lt;kbd&gt;Ctrl&lt;/kbd&gt;+&lt;kbd&gt;Tab&lt;/k
         </parameters>
       </method>
       <method name="set_bottom_margin" c:identifier="gtk_text_view_set_bottom_margin" glib:set-property="bottom-margin">
-        <doc xml:space="preserve" filename="gtk/gtktextview.c" line="3762">
+        <doc xml:space="preserve" filename="gtk/gtktextview.c" line="3760">
           Sets the bottom margin for text in @text_view.
 
 Note that this function is confusingly named.
@@ -16857,7 +16931,7 @@ In CSS terms, the value set here is padding.
         </parameters>
       </method>
       <method name="set_buffer" c:identifier="gtk_text_view_set_buffer" glib:set-property="buffer">
-        <doc xml:space="preserve" filename="gtk/gtktextview.c" line="2187">
+        <doc xml:space="preserve" filename="gtk/gtktextview.c" line="2185">
           Sets @buffer as the buffer being displayed by @text_view.
 
 The previous buffer displayed by the text view is unreferenced, and
@@ -16878,7 +16952,7 @@ yourself; `GtkTextView` will not “adopt” it.
         </parameters>
       </method>
       <method name="set_cursor_visible" c:identifier="gtk_text_view_set_cursor_visible" glib:set-property="cursor-visible">
-        <doc xml:space="preserve" filename="gtk/gtktextview.c" line="3926">
+        <doc xml:space="preserve" filename="gtk/gtktextview.c" line="3924">
           Toggles whether the insertion point should be displayed.
 
 A buffer with no editable text probably shouldn’t have a visible
@@ -16900,7 +16974,7 @@ Note that this property may be overridden by the
         </parameters>
       </method>
       <method name="set_editable" c:identifier="gtk_text_view_set_editable" glib:set-property="editable">
-        <doc xml:space="preserve" filename="gtk/gtktextview.c" line="3326">
+        <doc xml:space="preserve" filename="gtk/gtktextview.c" line="3324">
           Sets the default editability of the `GtkTextView`.
 
 You can override this default setting with tags in the buffer,
@@ -16938,7 +17012,7 @@ You can pass %NULL to remove a previously set extra menu.
         </parameters>
       </method>
       <method name="set_gutter" c:identifier="gtk_text_view_set_gutter">
-        <doc xml:space="preserve" filename="gtk/gtktextview.c" line="4661">
+        <doc xml:space="preserve" filename="gtk/gtktextview.c" line="4659">
           Places @widget into the gutter specified by @win.
 
 @win must be one of %GTK_TEXT_WINDOW_LEFT, %GTK_TEXT_WINDOW_RIGHT,
@@ -16960,7 +17034,7 @@ You can pass %NULL to remove a previously set extra menu.
         </parameters>
       </method>
       <method name="set_indent" c:identifier="gtk_text_view_set_indent" glib:set-property="indent">
-        <doc xml:space="preserve" filename="gtk/gtktextview.c" line="3807">
+        <doc xml:space="preserve" filename="gtk/gtktextview.c" line="3805">
           Sets the default indentation for paragraphs in @text_view.
 
 Tags in the buffer may override the default.
@@ -17016,7 +17090,7 @@ and other input methods to adjust their behaviour.
         </parameters>
       </method>
       <method name="set_justification" c:identifier="gtk_text_view_set_justification" glib:set-property="justification">
-        <doc xml:space="preserve" filename="gtk/gtktextview.c" line="3558">
+        <doc xml:space="preserve" filename="gtk/gtktextview.c" line="3556">
           Sets the default justification of text in @text_view.
 
 Tags in the view’s buffer may override the default.
@@ -17034,7 +17108,7 @@ Tags in the view’s buffer may override the default.
         </parameters>
       </method>
       <method name="set_left_margin" c:identifier="gtk_text_view_set_left_margin" glib:set-property="left-margin">
-        <doc xml:space="preserve" filename="gtk/gtktextview.c" line="3609">
+        <doc xml:space="preserve" filename="gtk/gtktextview.c" line="3607">
           Sets the default left margin for text in @text_view.
 
 Tags in the buffer may override the default.
@@ -17088,7 +17162,7 @@ monospace styling.
         </parameters>
       </method>
       <method name="set_pixels_above_lines" c:identifier="gtk_text_view_set_pixels_above_lines" glib:set-property="pixels-above-lines">
-        <doc xml:space="preserve" filename="gtk/gtktextview.c" line="3402">
+        <doc xml:space="preserve" filename="gtk/gtktextview.c" line="3400">
           Sets the default number of blank pixels above paragraphs in @text_view.
 
 Tags in the buffer for @text_view may override the defaults.
@@ -17106,7 +17180,7 @@ Tags in the buffer for @text_view may override the defaults.
         </parameters>
       </method>
       <method name="set_pixels_below_lines" c:identifier="gtk_text_view_set_pixels_below_lines" glib:set-property="pixels-below-lines">
-        <doc xml:space="preserve" filename="gtk/gtktextview.c" line="3454">
+        <doc xml:space="preserve" filename="gtk/gtktextview.c" line="3452">
           Sets the default number of pixels of blank space
 to put below paragraphs in @text_view.
 
@@ -17125,7 +17199,7 @@ May be overridden by tags applied to @text_view’s buffer.
         </parameters>
       </method>
       <method name="set_pixels_inside_wrap" c:identifier="gtk_text_view_set_pixels_inside_wrap" glib:set-property="pixels-inside-wrap">
-        <doc xml:space="preserve" filename="gtk/gtktextview.c" line="3507">
+        <doc xml:space="preserve" filename="gtk/gtktextview.c" line="3505">
           Sets the default number of pixels of blank space to leave between
 display/wrapped lines within a paragraph.
 
@@ -17144,7 +17218,7 @@ May be overridden by tags in @text_view’s buffer.
         </parameters>
       </method>
       <method name="set_right_margin" c:identifier="gtk_text_view_set_right_margin" glib:set-property="right-margin">
-        <doc xml:space="preserve" filename="gtk/gtktextview.c" line="3661">
+        <doc xml:space="preserve" filename="gtk/gtktextview.c" line="3659">
           Sets the default right margin for text in the text view.
 
 Tags in the buffer may override the default.
@@ -17165,7 +17239,7 @@ In CSS terms, the value set here is padding.
         </parameters>
       </method>
       <method name="set_tabs" c:identifier="gtk_text_view_set_tabs" glib:set-property="tabs">
-        <doc xml:space="preserve" filename="gtk/gtktextview.c" line="3859">
+        <doc xml:space="preserve" filename="gtk/gtktextview.c" line="3857">
           Sets the default tab stops for paragraphs in @text_view.
 
 Tags in the buffer may override the default.
@@ -17183,7 +17257,7 @@ Tags in the buffer may override the default.
         </parameters>
       </method>
       <method name="set_top_margin" c:identifier="gtk_text_view_set_top_margin" glib:set-property="top-margin">
-        <doc xml:space="preserve" filename="gtk/gtktextview.c" line="3713">
+        <doc xml:space="preserve" filename="gtk/gtktextview.c" line="3711">
           Sets the top margin for text in @text_view.
 
 Note that this function is confusingly named.
@@ -17202,7 +17276,7 @@ In CSS terms, the value set here is padding.
         </parameters>
       </method>
       <method name="set_wrap_mode" c:identifier="gtk_text_view_set_wrap_mode" glib:set-property="wrap-mode">
-        <doc xml:space="preserve" filename="gtk/gtktextview.c" line="3280">
+        <doc xml:space="preserve" filename="gtk/gtktextview.c" line="3278">
           Sets the line wrapping for the view.
         </doc>
         <return-value transfer-ownership="none">
@@ -17237,7 +17311,7 @@ explanation of display lines vs. paragraphs.
         </parameters>
       </method>
       <glib:signal name="backspace" when="last" action="1">
-        <doc xml:space="preserve" filename="gtk/gtktextview.c" line="1391">
+        <doc xml:space="preserve" filename="gtk/gtktextview.c" line="1390">
           Gets emitted when the user asks for it.
 
 The ::backspace signal is a [keybinding signal](class.SignalAction.html).
@@ -17250,7 +17324,7 @@ The default bindings for this signal are
         </return-value>
       </glib:signal>
       <glib:signal name="copy-clipboard" when="last" action="1">
-        <doc xml:space="preserve" filename="gtk/gtktextview.c" line="1432">
+        <doc xml:space="preserve" filename="gtk/gtktextview.c" line="1431">
           Gets emitted to copy the selection to the clipboard.
 
 The ::copy-clipboard signal is a [keybinding signal](class.SignalAction.html).
@@ -17264,7 +17338,7 @@ The default bindings for this signal are
         </return-value>
       </glib:signal>
       <glib:signal name="cut-clipboard" when="last" action="1">
-        <doc xml:space="preserve" filename="gtk/gtktextview.c" line="1411">
+        <doc xml:space="preserve" filename="gtk/gtktextview.c" line="1410">
           Gets emitted to cut the selection to the clipboard.
 
 The ::cut-clipboard signal is a [keybinding signal](class.SignalAction.html).
@@ -17278,7 +17352,7 @@ The default bindings for this signal are
         </return-value>
       </glib:signal>
       <glib:signal name="delete-from-cursor" when="last" action="1">
-        <doc xml:space="preserve" filename="gtk/gtktextview.c" line="1358">
+        <doc xml:space="preserve" filename="gtk/gtktextview.c" line="1357">
           Gets emitted when the user initiates a text deletion.
 
 The ::delete-from-cursor signal is a [keybinding signal](class.SignalAction.html).
@@ -17305,7 +17379,7 @@ deleting a word backwards.
         </parameters>
       </glib:signal>
       <glib:signal name="extend-selection" when="last">
-        <doc xml:space="preserve" filename="gtk/gtktextview.c" line="1562">
+        <doc xml:space="preserve" filename="gtk/gtktextview.c" line="1561">
           Emitted when the selection needs to be extended at @location.
         </doc>
         <return-value transfer-ownership="none">
@@ -17327,7 +17401,7 @@ deleting a word backwards.
         </parameters>
       </glib:signal>
       <glib:signal name="insert-at-cursor" when="last" action="1">
-        <doc xml:space="preserve" filename="gtk/gtktextview.c" line="1336">
+        <doc xml:space="preserve" filename="gtk/gtktextview.c" line="1335">
           Gets emitted when the user initiates the insertion of a
 fixed string at the cursor.
 
@@ -17345,7 +17419,7 @@ This signal has no default bindings.
         </parameters>
       </glib:signal>
       <glib:signal name="insert-emoji" when="last" action="1">
-        <doc xml:space="preserve" filename="gtk/gtktextview.c" line="1591">
+        <doc xml:space="preserve" filename="gtk/gtktextview.c" line="1590">
           Gets emitted to present the Emoji chooser for the @text_view.
 
 The ::insert-emoji signal is a [keybinding signal](class.SignalAction.html).
@@ -17359,7 +17433,7 @@ The default bindings for this signal are
         </return-value>
       </glib:signal>
       <glib:signal name="move-cursor" when="last" action="1">
-        <doc xml:space="preserve" filename="gtk/gtktextview.c" line="1239">
+        <doc xml:space="preserve" filename="gtk/gtktextview.c" line="1238">
           Gets emitted when the user initiates a cursor movement.
 
 The ::move-cursor signal is a [keybinding signal](class.SignalAction.html).
@@ -17400,7 +17474,7 @@ There are too many key combinations to list them all here.
         </parameters>
       </glib:signal>
       <glib:signal name="move-viewport" when="last" action="1">
-        <doc xml:space="preserve" filename="gtk/gtktextview.c" line="1285">
+        <doc xml:space="preserve" filename="gtk/gtktextview.c" line="1284">
           Gets emitted to move the viewport.
 
 The ::move-viewport signal is a [keybinding signal](class.SignalAction.html),
@@ -17423,7 +17497,7 @@ There are no default bindings for this signal.
         </parameters>
       </glib:signal>
       <glib:signal name="paste-clipboard" when="last" action="1">
-        <doc xml:space="preserve" filename="gtk/gtktextview.c" line="1453">
+        <doc xml:space="preserve" filename="gtk/gtktextview.c" line="1452">
           Gets emitted to paste the contents of the clipboard
 into the text view.
 
@@ -17438,7 +17512,7 @@ The default bindings for this signal are
         </return-value>
       </glib:signal>
       <glib:signal name="preedit-changed" when="last" action="1">
-        <doc xml:space="preserve" filename="gtk/gtktextview.c" line="1538">
+        <doc xml:space="preserve" filename="gtk/gtktextview.c" line="1537">
           Emitted when preedit text of the active IM changes.
 
 If an input method is used, the typed text will not immediately
@@ -17458,7 +17532,7 @@ is actually editable.
         </parameters>
       </glib:signal>
       <glib:signal name="select-all" when="last" action="1">
-        <doc xml:space="preserve" filename="gtk/gtktextview.c" line="1494">
+        <doc xml:space="preserve" filename="gtk/gtktextview.c" line="1493">
           Gets emitted to select or unselect the complete contents of the text view.
 
 The ::select-all signal is a [keybinding signal](class.SignalAction.html).
@@ -17479,7 +17553,7 @@ The default bindings for this signal are
         </parameters>
       </glib:signal>
       <glib:signal name="set-anchor" when="last" action="1">
-        <doc xml:space="preserve" filename="gtk/gtktextview.c" line="1314">
+        <doc xml:space="preserve" filename="gtk/gtktextview.c" line="1313">
           Gets emitted when the user initiates settings the "anchor" mark.
 
 The ::set-anchor signal is a [keybinding signal](class.SignalAction.html)
@@ -17494,7 +17568,7 @@ This signal has no default bindings.
         </return-value>
       </glib:signal>
       <glib:signal name="toggle-cursor-visible" when="last" action="1">
-        <doc xml:space="preserve" filename="gtk/gtktextview.c" line="1518">
+        <doc xml:space="preserve" filename="gtk/gtktextview.c" line="1517">
           Gets emitted to toggle the `cursor-visible` property.
 
 The ::toggle-cursor-visible signal is a
@@ -17507,7 +17581,7 @@ The default binding for this signal is &lt;kbd&gt;F7&lt;/kbd&gt;.
         </return-value>
       </glib:signal>
       <glib:signal name="toggle-overwrite" when="last" action="1">
-        <doc xml:space="preserve" filename="gtk/gtktextview.c" line="1475">
+        <doc xml:space="preserve" filename="gtk/gtktextview.c" line="1474">
           Gets emitted to toggle the overwrite mode of the text view.
 
 The ::toggle-overwrite signal is a [keybinding signal](class.SignalAction.html).
@@ -22813,7 +22887,6 @@ point of the notification.
       <member name="line" value="1" c:identifier="GTK_TEXT_EXTEND_SELECTION_LINE" glib:nick="line" glib:name="GTK_TEXT_EXTEND_SELECTION_LINE"/>
     </enumeration>
     <class name="TextMark" c:symbol-prefix="text_mark" c:type="GtkTextMark" parent="GObject.Object" glib:type-name="GtkTextMark" glib:get-type="gtk_text_mark_get_type" glib:type-struct="TextMarkClass"/>
-    <class name="TextTag" c:symbol-prefix="text_tag" c:type="GtkTextTag" parent="GObject.Object" glib:type-name="GtkTextTag" glib:get-type="gtk_text_tag_get_type" glib:type-struct="TextTagClass"/>
     <class name="TextTagTable" c:symbol-prefix="text_tag_table" c:type="GtkTextTagTable" parent="GObject.Object" glib:type-name="GtkTextTagTable" glib:get-type="gtk_text_tag_table_get_type"/>
     <enumeration name="TextWindowType" glib:type-name="GtkTextWindowType" glib:get-type="gtk_text_window_type_get_type" c:type="GtkTextWindowType">
       <doc xml:space="preserve" filename="gtk/gtktextview.h" line="44">

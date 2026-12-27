@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <repository version="1.2" xmlns:c="http://www.gtk.org/introspection/c/1.0" xmlns:glib="http://www.gtk.org/introspection/glib/1.0" xmlns="http://www.gtk.org/introspection/core/1.0">
-  <!-- Signature-only snapshot of Gdk-4.0.gir from GTK 4.24.1. -->
+  <!-- Signature-only snapshot of Gdk-4.0.gir from GTK 4.24.2. -->
   <!-- Upstream SHA-256 df58f7b73f67f58d9f180b422c9dfa5b8062b5131ccc3486f83a046dbd332de7 -->
   <namespace name="Gdk" version="4.0">
     <class name="AppLaunchContext" c:symbol-prefix="app_launch_context" c:type="GdkAppLaunchContext" parent="Gio.AppLaunchContext" glib:type-name="GdkAppLaunchContext" glib:get-type="gdk_app_launch_context_get_type" glib:type-struct="AppLaunchContextClass">

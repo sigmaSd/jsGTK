@@ -14,6 +14,7 @@ import {
   missing,
   notifiedCallback,
   owned,
+  structPointer,
   takeCounted,
   takeString,
 } from "../wrappers.ts";
@@ -40,6 +41,7 @@ import type {
   RenderNode,
   Snapshot,
   TextBuffer,
+  TextTag,
   ToggleButton,
   Transform,
   TransformNode,
@@ -7074,7 +7076,7 @@ export interface TextBufferMethods {
   /**
    * Adds the mark at position `where`.
    */
-  addMark(mark: GObject, where: Deno.PointerValue): void;
+  addMark(mark: GObject, where: Uint8Array | Deno.PointerValue): void;
   /**
    * Adds `clipboard` to the list of clipboards in which the selection
    * contents of `buffer` are available.
@@ -7084,16 +7086,16 @@ export interface TextBufferMethods {
    * Emits the “apply-tag” signal on `buffer`.
    */
   applyTag(
-    tag: GObject,
-    start: Deno.PointerValue,
-    end: Deno.PointerValue,
+    tag: TextTag,
+    start: Uint8Array | Deno.PointerValue,
+    end: Uint8Array | Deno.PointerValue,
   ): void;
   /**
    * Performs the appropriate action as if the user hit the delete
    * key with the cursor at the position specified by `iter`.
    */
   backspace(
-    iter: Deno.PointerValue,
+    iter: Uint8Array | Deno.PointerValue,
     interactive: boolean,
     defaultEditable: boolean,
   ): boolean;
@@ -7108,7 +7110,7 @@ export interface TextBufferMethods {
   /**
    * Creates and inserts a child anchor.
    */
-  createChildAnchor(iter: Deno.PointerValue): GObject;
+  createChildAnchor(iter: Uint8Array | Deno.PointerValue): GObject;
   /**
    * Copies the currently-selected text to a clipboard,
    * then deletes said text if it’s editable.
@@ -7117,13 +7119,16 @@ export interface TextBufferMethods {
   /**
    * Deletes text between `start` and `end`.
    */
-  delete(start: Deno.PointerValue, end: Deno.PointerValue): void;
+  delete(
+    start: Uint8Array | Deno.PointerValue,
+    end: Uint8Array | Deno.PointerValue,
+  ): void;
   /**
    * Deletes all editable text in the given range.
    */
   deleteInteractive(
-    startIter: Deno.PointerValue,
-    endIter: Deno.PointerValue,
+    startIter: Uint8Array | Deno.PointerValue,
+    endIter: Uint8Array | Deno.PointerValue,
     defaultEditable: boolean,
   ): boolean;
   /**
@@ -7200,8 +7205,8 @@ export interface TextBufferMethods {
    * Returns the text in the range [`start`,`end`).
    */
   getSlice(
-    start: Deno.PointerValue,
-    end: Deno.PointerValue,
+    start: Uint8Array | Deno.PointerValue,
+    end: Uint8Array | Deno.PointerValue,
     includeHiddenChars: boolean,
   ): string;
   /**
@@ -7215,12 +7220,15 @@ export interface TextBufferMethods {
   /**
    * Inserts a child widget anchor into the text buffer at `iter`.
    */
-  insertChildAnchor(iter: Deno.PointerValue, anchor: GObject): void;
+  insertChildAnchor(
+    iter: Uint8Array | Deno.PointerValue,
+    anchor: GObject,
+  ): void;
   /**
    * Inserts `text` in `buffer`.
    */
   insertInteractive(
-    iter: Deno.PointerValue,
+    iter: Uint8Array | Deno.PointerValue,
     text: string,
     len: number,
     defaultEditable: boolean,
@@ -7236,51 +7244,58 @@ export interface TextBufferMethods {
   /**
    * Inserts the text in `markup` at position `iter`.
    */
-  insertMarkup(iter: Deno.PointerValue, markup: string, len: number): void;
+  insertMarkup(
+    iter: Uint8Array | Deno.PointerValue,
+    markup: string,
+    len: number,
+  ): void;
   /**
    * Inserts an image into the text buffer at `iter`.
    */
-  insertPaintable(iter: Deno.PointerValue, paintable: GObject): void;
+  insertPaintable(
+    iter: Uint8Array | Deno.PointerValue,
+    paintable: GObject,
+  ): void;
   /**
    * Copies text, tags, and paintables between `start` and `end`
    * and inserts the copy at `iter`.
    */
   insertRange(
-    iter: Deno.PointerValue,
-    start: Deno.PointerValue,
-    end: Deno.PointerValue,
+    iter: Uint8Array | Deno.PointerValue,
+    start: Uint8Array | Deno.PointerValue,
+    end: Uint8Array | Deno.PointerValue,
   ): void;
   /**
    * Copies text, tags, and paintables between `start` and `end`
    * and inserts the copy at `iter`.
    */
   insertRangeInteractive(
-    iter: Deno.PointerValue,
-    start: Deno.PointerValue,
-    end: Deno.PointerValue,
+    iter: Uint8Array | Deno.PointerValue,
+    start: Uint8Array | Deno.PointerValue,
+    end: Uint8Array | Deno.PointerValue,
     defaultEditable: boolean,
   ): boolean;
   /**
    * Moves `mark` to the new location `where`.
    */
-  moveMark(mark: GObject, where: Deno.PointerValue): void;
+  moveMark(mark: GObject, where: Uint8Array | Deno.PointerValue): void;
   /**
    * Moves the mark named `name` (which must exist) to location `where`.
    */
-  moveMarkByName(name: string, where: Deno.PointerValue): void;
+  moveMarkByName(name: string, where: Uint8Array | Deno.PointerValue): void;
   /**
    * Pastes the contents of a clipboard.
    */
   pasteClipboard(
     clipboard: Clipboard,
-    overrideLocation: Deno.PointerValue,
+    overrideLocation: Uint8Array | Deno.PointerValue,
     defaultEditable: boolean,
   ): void;
   /**
    * This function moves the “insert” and “selection_bound” marks
    * simultaneously.
    */
-  placeCursor(where: Deno.PointerValue): void;
+  placeCursor(where: Uint8Array | Deno.PointerValue): void;
   /**
    * Redoes the next redoable action on the buffer, if there is one.
    */
@@ -7299,15 +7314,18 @@ export interface TextBufferMethods {
    * Emits the “remove-tag” signal.
    */
   removeTag(
-    tag: GObject,
-    start: Deno.PointerValue,
-    end: Deno.PointerValue,
+    tag: TextTag,
+    start: Uint8Array | Deno.PointerValue,
+    end: Uint8Array | Deno.PointerValue,
   ): void;
   /**
    * This function moves the “insert” and “selection_bound” marks
    * simultaneously.
    */
-  selectRange(ins: Deno.PointerValue, bound: Deno.PointerValue): void;
+  selectRange(
+    ins: Uint8Array | Deno.PointerValue,
+    bound: Uint8Array | Deno.PointerValue,
+  ): void;
   /**
    * Sets whether or not to enable undoable actions in the text buffer.
    */
@@ -7330,7 +7348,7 @@ export interface TextBufferMethods {
    */
   onApplyTag(
     callback: (
-      tag: GObject,
+      tag: TextTag,
       start: Deno.PointerValue,
       end: Deno.PointerValue,
     ) => void,
@@ -7402,7 +7420,7 @@ export interface TextBufferMethods {
    */
   onRemoveTag(
     callback: (
-      tag: GObject,
+      tag: TextTag,
       start: Deno.PointerValue,
       end: Deno.PointerValue,
     ) => void,
@@ -7451,9 +7469,17 @@ export const textBufferMethods: TextBufferMethods & ThisType<GObject> = {
         __3,
       );
   },
-  addMark(this: GObject, mark: GObject, where: Deno.PointerValue): void {
+  addMark(
+    this: GObject,
+    mark: GObject,
+    where: Uint8Array | Deno.PointerValue,
+  ): void {
     (gtk4.symbols.gtk_text_buffer_add_mark ??
-      missing("gtk_text_buffer_add_mark"))(this.ptr, mark.ptr, where);
+      missing("gtk_text_buffer_add_mark"))(
+        this.ptr,
+        mark.ptr,
+        structPointer(where),
+      );
   },
   addSelectionClipboard(this: GObject, clipboard: Clipboard): void {
     (gtk4.symbols.gtk_text_buffer_add_selection_clipboard ??
@@ -7464,23 +7490,28 @@ export const textBufferMethods: TextBufferMethods & ThisType<GObject> = {
   },
   applyTag(
     this: GObject,
-    tag: GObject,
-    start: Deno.PointerValue,
-    end: Deno.PointerValue,
+    tag: TextTag,
+    start: Uint8Array | Deno.PointerValue,
+    end: Uint8Array | Deno.PointerValue,
   ): void {
     (gtk4.symbols.gtk_text_buffer_apply_tag ??
-      missing("gtk_text_buffer_apply_tag"))(this.ptr, tag.ptr, start, end);
+      missing("gtk_text_buffer_apply_tag"))(
+        this.ptr,
+        tag.ptr,
+        structPointer(start),
+        structPointer(end),
+      );
   },
   backspace(
     this: GObject,
-    iter: Deno.PointerValue,
+    iter: Uint8Array | Deno.PointerValue,
     interactive: boolean,
     defaultEditable: boolean,
   ): boolean {
     return (gtk4.symbols.gtk_text_buffer_backspace ??
       missing("gtk_text_buffer_backspace"))(
         this.ptr,
-        iter,
+        structPointer(iter),
         interactive,
         defaultEditable,
       );
@@ -7493,10 +7524,16 @@ export const textBufferMethods: TextBufferMethods & ThisType<GObject> = {
     (gtk4.symbols.gtk_text_buffer_copy_clipboard ??
       missing("gtk_text_buffer_copy_clipboard"))(this.ptr, clipboard.ptr);
   },
-  createChildAnchor(this: GObject, iter: Deno.PointerValue): GObject {
+  createChildAnchor(
+    this: GObject,
+    iter: Uint8Array | Deno.PointerValue,
+  ): GObject {
     return borrowed<GObject>(
       (gtk4.symbols.gtk_text_buffer_create_child_anchor ??
-        missing("gtk_text_buffer_create_child_anchor"))(this.ptr, iter),
+        missing("gtk_text_buffer_create_child_anchor"))(
+          this.ptr,
+          structPointer(iter),
+        ),
     )!;
   },
   cutClipboard(
@@ -7513,22 +7550,26 @@ export const textBufferMethods: TextBufferMethods & ThisType<GObject> = {
   },
   delete(
     this: GObject,
-    start: Deno.PointerValue,
-    end: Deno.PointerValue,
+    start: Uint8Array | Deno.PointerValue,
+    end: Uint8Array | Deno.PointerValue,
   ): void {
-    gtk4.symbols.gtk_text_buffer_delete(this.ptr, start, end);
+    gtk4.symbols.gtk_text_buffer_delete(
+      this.ptr,
+      structPointer(start),
+      structPointer(end),
+    );
   },
   deleteInteractive(
     this: GObject,
-    startIter: Deno.PointerValue,
-    endIter: Deno.PointerValue,
+    startIter: Uint8Array | Deno.PointerValue,
+    endIter: Uint8Array | Deno.PointerValue,
     defaultEditable: boolean,
   ): boolean {
     return (gtk4.symbols.gtk_text_buffer_delete_interactive ??
       missing("gtk_text_buffer_delete_interactive"))(
         this.ptr,
-        startIter,
-        endIter,
+        structPointer(startIter),
+        structPointer(endIter),
         defaultEditable,
       );
   },
@@ -7613,16 +7654,16 @@ export const textBufferMethods: TextBufferMethods & ThisType<GObject> = {
   },
   getSlice(
     this: GObject,
-    start: Deno.PointerValue,
-    end: Deno.PointerValue,
+    start: Uint8Array | Deno.PointerValue,
+    end: Uint8Array | Deno.PointerValue,
     includeHiddenChars: boolean,
   ): string {
     return takeString(
       (gtk4.symbols.gtk_text_buffer_get_slice ??
         missing("gtk_text_buffer_get_slice"))(
           this.ptr,
-          start,
-          end,
+          structPointer(start),
+          structPointer(end),
           includeHiddenChars,
         ),
     ) ?? "";
@@ -7639,19 +7680,19 @@ export const textBufferMethods: TextBufferMethods & ThisType<GObject> = {
   },
   insertChildAnchor(
     this: GObject,
-    iter: Deno.PointerValue,
+    iter: Uint8Array | Deno.PointerValue,
     anchor: GObject,
   ): void {
     (gtk4.symbols.gtk_text_buffer_insert_child_anchor ??
       missing("gtk_text_buffer_insert_child_anchor"))(
         this.ptr,
-        iter,
+        structPointer(iter),
         anchor.ptr,
       );
   },
   insertInteractive(
     this: GObject,
-    iter: Deno.PointerValue,
+    iter: Uint8Array | Deno.PointerValue,
     text: string,
     len: number,
     defaultEditable: boolean,
@@ -7659,7 +7700,7 @@ export const textBufferMethods: TextBufferMethods & ThisType<GObject> = {
     return (gtk4.symbols.gtk_text_buffer_insert_interactive ??
       missing("gtk_text_buffer_insert_interactive"))(
         this.ptr,
-        iter,
+        structPointer(iter),
         cstr(text),
         len,
         defaultEditable,
@@ -7681,84 +7722,101 @@ export const textBufferMethods: TextBufferMethods & ThisType<GObject> = {
   },
   insertMarkup(
     this: GObject,
-    iter: Deno.PointerValue,
+    iter: Uint8Array | Deno.PointerValue,
     markup: string,
     len: number,
   ): void {
     (gtk4.symbols.gtk_text_buffer_insert_markup ??
       missing("gtk_text_buffer_insert_markup"))(
         this.ptr,
-        iter,
+        structPointer(iter),
         cstr(markup),
         len,
       );
   },
   insertPaintable(
     this: GObject,
-    iter: Deno.PointerValue,
+    iter: Uint8Array | Deno.PointerValue,
     paintable: GObject,
   ): void {
     (gtk4.symbols.gtk_text_buffer_insert_paintable ??
       missing("gtk_text_buffer_insert_paintable"))(
         this.ptr,
-        iter,
+        structPointer(iter),
         paintable.ptr,
       );
   },
   insertRange(
     this: GObject,
-    iter: Deno.PointerValue,
-    start: Deno.PointerValue,
-    end: Deno.PointerValue,
+    iter: Uint8Array | Deno.PointerValue,
+    start: Uint8Array | Deno.PointerValue,
+    end: Uint8Array | Deno.PointerValue,
   ): void {
     (gtk4.symbols.gtk_text_buffer_insert_range ??
-      missing("gtk_text_buffer_insert_range"))(this.ptr, iter, start, end);
+      missing("gtk_text_buffer_insert_range"))(
+        this.ptr,
+        structPointer(iter),
+        structPointer(start),
+        structPointer(end),
+      );
   },
   insertRangeInteractive(
     this: GObject,
-    iter: Deno.PointerValue,
-    start: Deno.PointerValue,
-    end: Deno.PointerValue,
+    iter: Uint8Array | Deno.PointerValue,
+    start: Uint8Array | Deno.PointerValue,
+    end: Uint8Array | Deno.PointerValue,
     defaultEditable: boolean,
   ): boolean {
     return (gtk4.symbols.gtk_text_buffer_insert_range_interactive ??
       missing("gtk_text_buffer_insert_range_interactive"))(
         this.ptr,
-        iter,
-        start,
-        end,
+        structPointer(iter),
+        structPointer(start),
+        structPointer(end),
         defaultEditable,
       );
   },
-  moveMark(this: GObject, mark: GObject, where: Deno.PointerValue): void {
+  moveMark(
+    this: GObject,
+    mark: GObject,
+    where: Uint8Array | Deno.PointerValue,
+  ): void {
     (gtk4.symbols.gtk_text_buffer_move_mark ??
-      missing("gtk_text_buffer_move_mark"))(this.ptr, mark.ptr, where);
+      missing("gtk_text_buffer_move_mark"))(
+        this.ptr,
+        mark.ptr,
+        structPointer(where),
+      );
   },
-  moveMarkByName(this: GObject, name: string, where: Deno.PointerValue): void {
+  moveMarkByName(
+    this: GObject,
+    name: string,
+    where: Uint8Array | Deno.PointerValue,
+  ): void {
     (gtk4.symbols.gtk_text_buffer_move_mark_by_name ??
       missing("gtk_text_buffer_move_mark_by_name"))(
         this.ptr,
         cstr(name),
-        where,
+        structPointer(where),
       );
   },
   pasteClipboard(
     this: GObject,
     clipboard: Clipboard,
-    overrideLocation: Deno.PointerValue,
+    overrideLocation: Uint8Array | Deno.PointerValue,
     defaultEditable: boolean,
   ): void {
     (gtk4.symbols.gtk_text_buffer_paste_clipboard ??
       missing("gtk_text_buffer_paste_clipboard"))(
         this.ptr,
         clipboard.ptr,
-        overrideLocation,
+        structPointer(overrideLocation),
         defaultEditable,
       );
   },
-  placeCursor(this: GObject, where: Deno.PointerValue): void {
+  placeCursor(this: GObject, where: Uint8Array | Deno.PointerValue): void {
     (gtk4.symbols.gtk_text_buffer_place_cursor ??
-      missing("gtk_text_buffer_place_cursor"))(this.ptr, where);
+      missing("gtk_text_buffer_place_cursor"))(this.ptr, structPointer(where));
   },
   redo(this: GObject): void {
     (gtk4.symbols.gtk_text_buffer_redo ?? missing("gtk_text_buffer_redo"))(
@@ -7781,20 +7839,29 @@ export const textBufferMethods: TextBufferMethods & ThisType<GObject> = {
   },
   removeTag(
     this: GObject,
-    tag: GObject,
-    start: Deno.PointerValue,
-    end: Deno.PointerValue,
+    tag: TextTag,
+    start: Uint8Array | Deno.PointerValue,
+    end: Uint8Array | Deno.PointerValue,
   ): void {
     (gtk4.symbols.gtk_text_buffer_remove_tag ??
-      missing("gtk_text_buffer_remove_tag"))(this.ptr, tag.ptr, start, end);
+      missing("gtk_text_buffer_remove_tag"))(
+        this.ptr,
+        tag.ptr,
+        structPointer(start),
+        structPointer(end),
+      );
   },
   selectRange(
     this: GObject,
-    ins: Deno.PointerValue,
-    bound: Deno.PointerValue,
+    ins: Uint8Array | Deno.PointerValue,
+    bound: Uint8Array | Deno.PointerValue,
   ): void {
     (gtk4.symbols.gtk_text_buffer_select_range ??
-      missing("gtk_text_buffer_select_range"))(this.ptr, ins, bound);
+      missing("gtk_text_buffer_select_range"))(
+        this.ptr,
+        structPointer(ins),
+        structPointer(bound),
+      );
   },
   setEnableUndo(this: GObject, enableUndo: boolean): void {
     (gtk4.symbols.gtk_text_buffer_set_enable_undo ??
@@ -7816,7 +7883,7 @@ export const textBufferMethods: TextBufferMethods & ThisType<GObject> = {
   onApplyTag(
     this: GObject,
     callback: (
-      tag: GObject,
+      tag: TextTag,
       start: Deno.PointerValue,
       end: Deno.PointerValue,
     ) => void,
@@ -7829,7 +7896,7 @@ export const textBufferMethods: TextBufferMethods & ThisType<GObject> = {
         result: "void",
       },
       (a0: never, a1: never, a2: never) =>
-        callback(borrowed<GObject>(a0)!, a1, a2),
+        callback(borrowed<TextTag>(a0)!, a1, a2),
     );
   },
   onBeginUserAction(this: GObject, callback: () => void): number {
@@ -7922,7 +7989,7 @@ export const textBufferMethods: TextBufferMethods & ThisType<GObject> = {
   onRemoveTag(
     this: GObject,
     callback: (
-      tag: GObject,
+      tag: TextTag,
       start: Deno.PointerValue,
       end: Deno.PointerValue,
     ) => void,
@@ -7935,7 +8002,7 @@ export const textBufferMethods: TextBufferMethods & ThisType<GObject> = {
         result: "void",
       },
       (a0: never, a1: never, a2: never) =>
-        callback(borrowed<GObject>(a0)!, a1, a2),
+        callback(borrowed<TextTag>(a0)!, a1, a2),
     );
   },
   onUndo(this: GObject, callback: () => void): number {
@@ -7943,6 +8010,41 @@ export const textBufferMethods: TextBufferMethods & ThisType<GObject> = {
       parameters: ["pointer", "pointer"],
       result: "void",
     }, () => callback());
+  },
+};
+
+/** Methods generated for `GtkTextTag`. */
+export interface TextTagMethods {
+  /**
+   * Emits the `tag-changed` signal on the
+   * `GtkTextTagTable` where the tag is included.
+   */
+  changed(sizeChanged: boolean): void;
+  /**
+   * Get the tag priority.
+   */
+  getPriority(): number;
+  /**
+   * Sets the priority of a `GtkTextTag`.
+   */
+  setPriority(priority: number): void;
+}
+
+/** Implementations of {@linkcode TextTagMethods}. */
+export const textTagMethods: TextTagMethods & ThisType<GObject> = {
+  changed(this: GObject, sizeChanged: boolean): void {
+    (gtk4.symbols.gtk_text_tag_changed ?? missing("gtk_text_tag_changed"))(
+      this.ptr,
+      sizeChanged,
+    );
+  },
+  getPriority(this: GObject): number {
+    return (gtk4.symbols.gtk_text_tag_get_priority ??
+      missing("gtk_text_tag_get_priority"))(this.ptr);
+  },
+  setPriority(this: GObject, priority: number): void {
+    (gtk4.symbols.gtk_text_tag_set_priority ??
+      missing("gtk_text_tag_set_priority"))(this.ptr, priority);
   },
 };
 
@@ -7959,19 +8061,19 @@ export interface TextViewMethods {
   /**
    * Moves the given `iter` backward by one display (wrapped) line.
    */
-  backwardDisplayLine(iter: Deno.PointerValue): boolean;
+  backwardDisplayLine(iter: Uint8Array | Deno.PointerValue): boolean;
   /**
    * Moves the given `iter` backward to the next display line start.
    */
-  backwardDisplayLineStart(iter: Deno.PointerValue): boolean;
+  backwardDisplayLineStart(iter: Uint8Array | Deno.PointerValue): boolean;
   /**
    * Moves the given `iter` forward by one display (wrapped) line.
    */
-  forwardDisplayLine(iter: Deno.PointerValue): boolean;
+  forwardDisplayLine(iter: Uint8Array | Deno.PointerValue): boolean;
   /**
    * Moves the given `iter` forward to the next display line end.
    */
-  forwardDisplayLineEnd(iter: Deno.PointerValue): boolean;
+  forwardDisplayLineEnd(iter: Uint8Array | Deno.PointerValue): boolean;
   /**
    * Returns whether pressing the <kbd>Tab</kbd> key inserts a tab characters.
    */
@@ -8073,7 +8175,7 @@ export interface TextViewMethods {
    * Move the iterator a given number of characters visually, treating
    * it as the strong cursor position.
    */
-  moveVisually(iter: Deno.PointerValue, count: number): boolean;
+  moveVisually(iter: Uint8Array | Deno.PointerValue, count: number): boolean;
   /**
    * Moves the cursor to the currently visible region of the
    * buffer.
@@ -8101,7 +8203,7 @@ export interface TextViewMethods {
    * indicated by `xalign` and `yalign`.
    */
   scrollToIter(
-    iter: Deno.PointerValue,
+    iter: Uint8Array | Deno.PointerValue,
     withinMargin: number,
     useAlign: boolean,
     xalign: number,
@@ -8185,7 +8287,7 @@ export interface TextViewMethods {
   /**
    * Determines whether `iter` is at the start of a display line.
    */
-  startsDisplayLine(iter: Deno.PointerValue): boolean;
+  startsDisplayLine(iter: Uint8Array | Deno.PointerValue): boolean;
   /**
    * Gets emitted when the user asks for it.
    */
@@ -8327,21 +8429,45 @@ export const textViewMethods: TextViewMethods & ThisType<GObject> = {
     (gtk4.symbols.gtk_text_view_add_overlay ??
       missing("gtk_text_view_add_overlay"))(this.ptr, child.ptr, xpos, ypos);
   },
-  backwardDisplayLine(this: GObject, iter: Deno.PointerValue): boolean {
+  backwardDisplayLine(
+    this: GObject,
+    iter: Uint8Array | Deno.PointerValue,
+  ): boolean {
     return (gtk4.symbols.gtk_text_view_backward_display_line ??
-      missing("gtk_text_view_backward_display_line"))(this.ptr, iter);
+      missing("gtk_text_view_backward_display_line"))(
+        this.ptr,
+        structPointer(iter),
+      );
   },
-  backwardDisplayLineStart(this: GObject, iter: Deno.PointerValue): boolean {
+  backwardDisplayLineStart(
+    this: GObject,
+    iter: Uint8Array | Deno.PointerValue,
+  ): boolean {
     return (gtk4.symbols.gtk_text_view_backward_display_line_start ??
-      missing("gtk_text_view_backward_display_line_start"))(this.ptr, iter);
+      missing("gtk_text_view_backward_display_line_start"))(
+        this.ptr,
+        structPointer(iter),
+      );
   },
-  forwardDisplayLine(this: GObject, iter: Deno.PointerValue): boolean {
+  forwardDisplayLine(
+    this: GObject,
+    iter: Uint8Array | Deno.PointerValue,
+  ): boolean {
     return (gtk4.symbols.gtk_text_view_forward_display_line ??
-      missing("gtk_text_view_forward_display_line"))(this.ptr, iter);
+      missing("gtk_text_view_forward_display_line"))(
+        this.ptr,
+        structPointer(iter),
+      );
   },
-  forwardDisplayLineEnd(this: GObject, iter: Deno.PointerValue): boolean {
+  forwardDisplayLineEnd(
+    this: GObject,
+    iter: Uint8Array | Deno.PointerValue,
+  ): boolean {
     return (gtk4.symbols.gtk_text_view_forward_display_line_end ??
-      missing("gtk_text_view_forward_display_line_end"))(this.ptr, iter);
+      missing("gtk_text_view_forward_display_line_end"))(
+        this.ptr,
+        structPointer(iter),
+      );
   },
   getAcceptsTab(this: GObject): boolean {
     return (gtk4.symbols.gtk_text_view_get_accepts_tab ??
@@ -8443,9 +8569,17 @@ export const textViewMethods: TextViewMethods & ThisType<GObject> = {
     (gtk4.symbols.gtk_text_view_move_overlay ??
       missing("gtk_text_view_move_overlay"))(this.ptr, child.ptr, xpos, ypos);
   },
-  moveVisually(this: GObject, iter: Deno.PointerValue, count: number): boolean {
+  moveVisually(
+    this: GObject,
+    iter: Uint8Array | Deno.PointerValue,
+    count: number,
+  ): boolean {
     return (gtk4.symbols.gtk_text_view_move_visually ??
-      missing("gtk_text_view_move_visually"))(this.ptr, iter, count);
+      missing("gtk_text_view_move_visually"))(
+        this.ptr,
+        structPointer(iter),
+        count,
+      );
   },
   placeCursorOnscreen(this: GObject): boolean {
     return (gtk4.symbols.gtk_text_view_place_cursor_onscreen ??
@@ -8471,7 +8605,7 @@ export const textViewMethods: TextViewMethods & ThisType<GObject> = {
   },
   scrollToIter(
     this: GObject,
-    iter: Deno.PointerValue,
+    iter: Uint8Array | Deno.PointerValue,
     withinMargin: number,
     useAlign: boolean,
     xalign: number,
@@ -8479,7 +8613,7 @@ export const textViewMethods: TextViewMethods & ThisType<GObject> = {
   ): boolean {
     return gtk4.symbols.gtk_text_view_scroll_to_iter(
       this.ptr,
-      iter,
+      structPointer(iter),
       withinMargin,
       useAlign,
       xalign,
@@ -8569,9 +8703,15 @@ export const textViewMethods: TextViewMethods & ThisType<GObject> = {
     (gtk4.symbols.gtk_text_view_set_wrap_mode ??
       missing("gtk_text_view_set_wrap_mode"))(this.ptr, wrapMode);
   },
-  startsDisplayLine(this: GObject, iter: Deno.PointerValue): boolean {
+  startsDisplayLine(
+    this: GObject,
+    iter: Uint8Array | Deno.PointerValue,
+  ): boolean {
     return (gtk4.symbols.gtk_text_view_starts_display_line ??
-      missing("gtk_text_view_starts_display_line"))(this.ptr, iter);
+      missing("gtk_text_view_starts_display_line"))(
+        this.ptr,
+        structPointer(iter),
+      );
   },
   onBackspace(this: GObject, callback: () => void): number {
     return connectSignal(this, "backspace", {
@@ -11612,6 +11752,10 @@ export interface TransformMethods {
    */
   perspective(depth: number): Transform;
   /**
+   * Converts the transform into a human-readable representation.
+   */
+  print(string: Deno.PointerValue): void;
+  /**
    * Rotates `next` by an angle around the Z axis.
    */
   rotate(angle: number): Transform | null;
@@ -11686,6 +11830,12 @@ export const transformMethods: TransformMethods & ThisType<Transform> = {
       (gtk4.symbols.gsk_transform_perspective ??
         missing("gsk_transform_perspective"))(this.newRef(), depth),
     )!;
+  },
+  print(this: Transform, string: Deno.PointerValue): void {
+    (gtk4.symbols.gsk_transform_print ?? missing("gsk_transform_print"))(
+      this.ptr,
+      string,
+    );
   },
   rotate(this: Transform, angle: number): Transform | null {
     return takeCounted<Transform>(

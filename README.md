@@ -602,7 +602,8 @@ Generated code lives in `src/high/generated/`:
 - a class gets the methods of the interfaces it implements (`Editable`,
   `Orientable`), and wrappers of interfaces (`File`, `AppInfo`) can be generated
   too;
-- structs pass through as opaque pointers;
+- structs pass through as opaque pointers, except that text iterators can also
+  be the `Uint8Array` that `TextBuffer`'s own methods return;
 - ref-counted types that aren't GObjects, such as GSK's render nodes (a
   fundamental type) and transforms (a boxed record), get wrappers extending
   `Refcounted`: values GTK hands over are owned, and lent ones take a reference
@@ -667,7 +668,7 @@ commit any changes to `package-lock.json`.
 ## Known Limitations
 
 - **Not every class is wrapped:** a GTK class gets generated methods once it has
-  a hand-written wrapper listed in `tools/gir/bindings.json` (104 classes so
+  a hand-written wrapper listed in `tools/gir/bindings.json` (105 classes so
   far). See [Adding New Widgets](#adding-new-widgets).
 - **Some methods aren't generated yet:** methods with out parameters, arrays or
   varargs, and a few signals that return a result. Each file in

@@ -174,3 +174,63 @@ Deno.test("A method consuming its GObject instance gets a reference of its own",
     /import \{[^}]*newObjectRef[^}]*\} from "\.\.\/wrappers\.ts"/,
   );
 });
+
+Deno.test("Text iterators are taken as bytes or pointers, and lent as pointers", () => {
+  const gir = `<?xml version="1.0"?>
+<repository version="1.2" xmlns="http://www.gtk.org/introspection/core/1.0"
+    xmlns:c="http://www.gtk.org/introspection/c/1.0"
+    xmlns:glib="http://www.gtk.org/introspection/glib/1.0">
+  <namespace name="Gtk" version="4.0">
+    <record name="TextIter" c:type="GtkTextIter"/>
+    <record name="Other" c:type="GtkOther"/>
+    <class name="Text" c:type="GtkText" glib:type-name="GtkText"
+        glib:get-type="gtk_text_get_type">
+      <method name="visit" c:identifier="gtk_text_visit">
+        <return-value transfer-ownership="none"><type name="none" c:type="void"/></return-value>
+        <parameters>
+          <instance-parameter name="self" transfer-ownership="none">
+            <type name="Text" c:type="GtkText*"/>
+          </instance-parameter>
+          <parameter name="iter" transfer-ownership="none">
+            <type name="TextIter" c:type="GtkTextIter*"/>
+          </parameter>
+          <parameter name="other" transfer-ownership="none">
+            <type name="Other" c:type="GtkOther*"/>
+          </parameter>
+        </parameters>
+      </method>
+      <glib:signal name="visited" when="last">
+        <return-value transfer-ownership="none"><type name="none" c:type="void"/></return-value>
+        <parameters>
+          <parameter name="iter" transfer-ownership="none"><type name="TextIter"/></parameter>
+        </parameters>
+      </glib:signal>
+    </class>
+  </namespace>
+</repository>`;
+  const { namespace } = parse(gir, { namespace: "Gtk", package: "test" });
+  const code = generateClasses(
+    new Map([["Gtk", { name: "Gtk", node: namespace }]]),
+    {
+      namespace: "Gtk",
+      library: "gtk4",
+      libraryModule: "../../low/gtk4.ts",
+      classes: { Text: {} },
+      listed: new Set(["gtk_text_visit"]),
+    },
+    new Map([["gtk4.ts:Text", {
+      module: "gtk4.ts",
+      methods: new Set<string>(),
+      parent: null,
+    }]]),
+  );
+  assert.match(
+    code,
+    /visit\(iter: Uint8Array \| Deno\.PointerValue, other: Deno\.PointerValue\)/,
+  );
+  assert.match(
+    code,
+    /gtk_text_visit\(this\.ptr, structPointer\(iter\), other\)/,
+  );
+  assert.match(code, /onVisited\(callback: \(iter: Deno\.PointerValue\)/);
+});

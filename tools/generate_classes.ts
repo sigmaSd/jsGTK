@@ -71,6 +71,12 @@ const ALIASES: Record<string, string> = {
   "gobject.ts:GObject": "GObject.Object",
 };
 
+/**
+ * Structs the hand-written wrappers hand out as a `Uint8Array` holding them,
+ * so generated methods take that as well as a pointer GTK lends.
+ */
+const CALLER_STRUCTS = new Set(["Gtk.TextIter"]);
+
 /** The GIR class each hand-written class wraps, by `module:Name` key. */
 export function girClasses(
   namespaces: Map<string, Namespace>,
@@ -557,8 +563,21 @@ class Generator {
       };
     }
     if (resolved.kind === "record" || resolved.kind === "union") {
-      // Structs pass through as opaque pointers.
       if (transfer !== "none") throw new Unsupported("struct ownership");
+      if (
+        direction === "in" &&
+        CALLER_STRUCTS.has(`${resolved.namespace}.${resolved.name}`)
+      ) {
+        this.runtime.add("structPointer");
+        return {
+          ts: "Uint8Array | Deno.PointerValue",
+          abi: "pointer",
+          toNative: (v: string) => `structPointer(${v})`,
+          fromNative: (v: string) => v,
+          fromSignal: (v: string) => v,
+        };
+      }
+      // Other structs pass through as opaque pointers.
       return {
         ts: "Deno.PointerValue",
         abi: "pointer",

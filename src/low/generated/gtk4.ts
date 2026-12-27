@@ -602,6 +602,8 @@ export const gtk4Symbols = {
     parameters: ["pointer", "pointer", "f64", "gboolean", "f64", "f64"],
     result: "gboolean",
   },
+  // Return transfer full.
+  gtk_text_buffer_new: { parameters: ["pointer"], result: "pointer" },
   gtk_text_buffer_set_text: {
     parameters: ["pointer", "buffer", "i32"],
     result: "void",
@@ -3686,6 +3688,21 @@ export const gtk4Symbols = {
     result: "void",
     optional: true,
   },
+  gtk_text_tag_changed: {
+    parameters: ["pointer", "gboolean"],
+    result: "void",
+    optional: true,
+  },
+  gtk_text_tag_get_priority: {
+    parameters: ["pointer"],
+    result: "i32",
+    optional: true,
+  },
+  gtk_text_tag_set_priority: {
+    parameters: ["pointer", "i32"],
+    result: "void",
+    optional: true,
+  },
   gtk_text_view_add_child_at_anchor: {
     parameters: ["pointer", "pointer", "pointer"],
     result: "void",
@@ -5081,6 +5098,11 @@ export const gtk4Symbols = {
   gsk_transform_perspective: {
     parameters: ["pointer", "f32"],
     result: "pointer",
+    optional: true,
+  },
+  gsk_transform_print: {
+    parameters: ["pointer", "pointer"],
+    result: "void",
     optional: true,
   },
   // Return transfer full.

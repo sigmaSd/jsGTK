@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <repository version="1.2" xmlns:c="http://www.gtk.org/introspection/c/1.0" xmlns:glib="http://www.gtk.org/introspection/glib/1.0" xmlns="http://www.gtk.org/introspection/core/1.0">
-  <!-- Signature-only snapshot of Gsk-4.0.gir from GTK 4.24.1. -->
-  <!-- Upstream SHA-256 ff24fbec2a8d656f3a03204f87a4ec271904097fae26c6eaba35cb0fdd7b0f48 -->
+  <!-- Signature-only snapshot of Gsk-4.0.gir from GTK 4.24.2. -->
+  <!-- Upstream SHA-256 a02472bc9e74f78a45334a4889326cba98ebcceede79c210d5cbee61bcaaf99d -->
   <namespace name="Gsk" version="4.0">
     <class name="CairoRenderer" c:symbol-prefix="cairo_renderer" c:type="GskCairoRenderer" parent="Renderer" glib:type-name="GskCairoRenderer" glib:get-type="gsk_cairo_renderer_get_type" glib:type-struct="CairoRendererClass">
       <constructor name="new" c:identifier="gsk_cairo_renderer_new">
@@ -307,6 +307,25 @@ if you want to keep it around.
           </parameter>
         </parameters>
       </method>
+      <method name="print" c:identifier="gsk_transform_print">
+        <doc xml:space="preserve" filename="gsk/gsktransform.c" line="1830">
+          Converts the transform into a human-readable representation.
+
+The result of this function can later be parsed with
+[func@Gsk.Transform.parse].
+        </doc>
+        <return-value transfer-ownership="none">
+          <type name="none" c:type="void"/>
+        </return-value>
+        <parameters>
+          <instance-parameter name="self" transfer-ownership="none" nullable="1" allow-none="1">
+            <type name="Transform" c:type="GskTransform*"/>
+          </instance-parameter>
+          <parameter name="string" transfer-ownership="none">
+            <type name="GLib.String" c:type="GString*"/>
+          </parameter>
+        </parameters>
+      </method>
       <method name="ref" c:identifier="gsk_transform_ref">
         <doc xml:space="preserve" filename="gsk/gsktransform.c" line="1795">
           Acquires a reference on the given transform.
@@ -480,7 +499,7 @@ freed.
         </parameters>
       </constructor>
       <method name="get_child" c:identifier="gsk_transform_node_get_child">
-        <doc xml:space="preserve" filename="gsk/gsktransformnode.c" line="344">
+        <doc xml:space="preserve" filename="gsk/gsktransformnode.c" line="351">
           Gets the child node that is getting transformed by the given @node.
         </doc>
         <return-value transfer-ownership="none">
@@ -493,7 +512,7 @@ freed.
         </parameters>
       </method>
       <method name="get_transform" c:identifier="gsk_transform_node_get_transform">
-        <doc xml:space="preserve" filename="gsk/gsktransformnode.c" line="360">
+        <doc xml:space="preserve" filename="gsk/gsktransformnode.c" line="367">
           Retrieves the `GskTransform` used by the @node.
         </doc>
         <return-value transfer-ownership="none">
