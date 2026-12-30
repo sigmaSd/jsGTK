@@ -66,6 +66,16 @@ session, on Deno, Bun and Node. It requires `dbus-run-session`.
 deno task test:tray
 ```
 
+## Second instance
+
+`test/second_instance.ts` starts an app twice on a private D-Bus session, on
+Deno, Bun and Node: the second must activate the first and exit. It requires a
+display and `dbus-run-session`.
+
+```bash
+deno task test:second-instance
+```
+
 ## Test Structure
 
 Each test follows this pattern:

@@ -34,7 +34,9 @@
  */
 
 import type { Application } from "./gtk4.ts";
+import { gio } from "../low/gio.ts";
 import { glib } from "../low/glib.ts";
+import { gobject } from "../low/gobject.ts";
 import { LIB_PATHS } from "../low/paths/mod.ts";
 
 export interface EventLoopOptions {
@@ -191,6 +193,14 @@ class WorkerWaiter implements Waiter {
   }
 }
 
+/** Send what waits on the session bus's connection, which GApplication uses. */
+function flushSessionBus(): void {
+  const bus = gio.symbols.g_bus_get_sync?.(2, /* session */ null, null);
+  if (!bus) return;
+  gio.symbols.g_dbus_connection_flush_sync(bus, null, null);
+  gobject.symbols.g_object_unref(bus);
+}
+
 /** A way to wait for GLib off the main thread, or null for polling. */
 async function startWaiter(): Promise<Waiter | null> {
   const probe = nonblockingWaiter.buffer(0);
@@ -235,6 +245,13 @@ export class EventLoop {
     this.#app = app;
     this.#app?.register();
     this.#app?.activate();
+    if (this.#app?.getIsRemote()) {
+      // Another instance runs and was just activated instead, as when
+      // `app.run()` returns right away. Don't let the process exit before
+      // that message is on its way.
+      flushSessionBus();
+      return;
+    }
     this.#isRunning = true;
 
     const context = this.#mainContextPtr;

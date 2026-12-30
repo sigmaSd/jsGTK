@@ -35,6 +35,7 @@
     "gir:refresh": "deno run --allow-read --allow-write=tools/gir,src/low/generated,src/high/generated --allow-run=deno tools/generate_gir.ts --refresh-from",
     "gir:test": "deno test --allow-read=tools/gir tools/generate_gir_test.ts",
     "test:tray": "JSGTK_PRIVATE_BUS=1 dbus-run-session -- deno run --allow-ffi --allow-env test/tray.ts && JSGTK_PRIVATE_BUS=1 dbus-run-session -- bun test/tray.ts && JSGTK_PRIVATE_BUS=1 dbus-run-session -- node test/tray.ts",
+    "test:second-instance": "dbus-run-session -- deno run -A test/second_instance.ts && dbus-run-session -- bun test/second_instance.ts && dbus-run-session -- node test/second_instance.ts",
     "test:wayland": "deno run --allow-env --allow-sys=homedir --allow-read --allow-write --allow-ffi --allow-run=deno,bun,node,dbus-daemon,mutter test/wayland_focus_driver.ts"
   },
   "nodeModulesDir": "auto"

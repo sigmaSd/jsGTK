@@ -372,6 +372,11 @@ export const gioSymbols = {
     parameters: ["pointer"],
     result: "pointer",
   },
+  // Since 2.26. Trailing GError**.
+  g_dbus_connection_flush_sync: {
+    parameters: ["pointer", "pointer", "pointer"],
+    result: "gboolean",
+  },
   // Since 2.26. Trailing GError**. user_data_free_func has async scope.
   g_dbus_connection_register_object: {
     parameters: [

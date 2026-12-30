@@ -355,6 +355,7 @@
         "g_dbus_connection_call",
         "g_dbus_connection_call_finish",
         "g_dbus_connection_get_unique_name",
+        "g_dbus_connection_flush_sync",
         "g_dbus_connection_register_object",
         "g_dbus_connection_unregister_object",
         "g_dbus_connection_emit_signal",

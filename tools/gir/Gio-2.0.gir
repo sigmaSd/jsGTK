@@ -1462,6 +1462,19 @@ cancellable signal should not do something that can block.
           </parameter>
         </parameters>
       </method>
+      <method name="flush_sync" c:identifier="g_dbus_connection_flush_sync" version="2.26" throws="1" glib:async-func="flush">
+        <return-value transfer-ownership="none">
+          <type name="gboolean" c:type="gboolean"/>
+        </return-value>
+        <parameters>
+          <instance-parameter name="connection" transfer-ownership="none">
+            <type name="DBusConnection" c:type="GDBusConnection*"/>
+          </instance-parameter>
+          <parameter name="cancellable" transfer-ownership="none" nullable="1" allow-none="1">
+            <type name="Cancellable" c:type="GCancellable*"/>
+          </parameter>
+        </parameters>
+      </method>
       <method name="get_unique_name" c:identifier="g_dbus_connection_get_unique_name" glib:get-property="unique-name" version="2.26">
         <return-value transfer-ownership="none" nullable="1">
           <type name="utf8" c:type="const gchar*"/>
