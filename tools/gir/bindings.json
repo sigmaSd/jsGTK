@@ -2,7 +2,7 @@
   "sources": {
     "GLib-2.0.gir": {
       "namespace": "GLib",
-      "package": "GLib 2.90.1"
+      "package": "GLib 2.90.2"
     },
     "GLibUnix-2.0.gir": {
       "namespace": "GLibUnix",
@@ -15,7 +15,7 @@
     },
     "Gio-2.0.gir": {
       "namespace": "Gio",
-      "package": "GLib 2.90.1"
+      "package": "GLib 2.90.2"
     },
     "GioUnix-2.0.gir": {
       "namespace": "GioUnix",
@@ -113,6 +113,7 @@
         "g_variant_unref",
         "g_variant_ref",
         "g_variant_ref_sink",
+        "g_variant_take_ref",
         "g_set_prgname",
         "g_set_application_name",
         "g_variant_parse",
@@ -351,6 +352,21 @@
         "g_cancellable_is_cancelled",
         "g_dbus_connection_new_for_address_sync",
         "g_dbus_connection_call_sync",
+        "g_dbus_connection_call",
+        "g_dbus_connection_call_finish",
+        "g_dbus_connection_get_unique_name",
+        "g_dbus_connection_register_object",
+        "g_dbus_connection_unregister_object",
+        "g_dbus_connection_emit_signal",
+        "g_dbus_connection_signal_subscribe",
+        "g_dbus_connection_signal_unsubscribe",
+        "g_bus_watch_name_on_connection",
+        "g_bus_unwatch_name",
+        "g_dbus_node_info_new_for_xml",
+        "g_dbus_node_info_lookup_interface",
+        "g_dbus_node_info_unref",
+        "g_dbus_method_invocation_return_value",
+        "g_dbus_method_invocation_return_dbus_error",
         "g_app_info_get_executable",
         "g_desktop_app_info_get_startup_wm_class"
       ],

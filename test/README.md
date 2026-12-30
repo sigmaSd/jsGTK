@@ -57,6 +57,15 @@ uses `TMPDIR` when set.
 deno task test:wayland deno
 ```
 
+## Tray icon
+
+`test/tray.ts` plays the desktop's panel for a `TrayIcon` on a private D-Bus
+session, on Deno, Bun and Node. It requires `dbus-run-session`.
+
+```bash
+deno task test:tray
+```
+
 ## Test Structure
 
 Each test follows this pattern:

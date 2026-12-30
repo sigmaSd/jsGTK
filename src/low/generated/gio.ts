@@ -344,6 +344,123 @@ export const gioSymbols = {
     ],
     result: "pointer",
   },
+  // Since 2.26. callback has async scope.
+  g_dbus_connection_call: {
+    parameters: [
+      "pointer",
+      "buffer",
+      "buffer",
+      "buffer",
+      "buffer",
+      "pointer",
+      "pointer",
+      "i32",
+      "i32",
+      "pointer",
+      "pointer",
+      "pointer",
+    ],
+    result: "void",
+  },
+  // Since 2.26. Trailing GError**. Return transfer full.
+  g_dbus_connection_call_finish: {
+    parameters: ["pointer", "pointer", "pointer"],
+    result: "pointer",
+  },
+  // Since 2.26.
+  g_dbus_connection_get_unique_name: {
+    parameters: ["pointer"],
+    result: "pointer",
+  },
+  // Since 2.26. Trailing GError**. user_data_free_func has async scope.
+  g_dbus_connection_register_object: {
+    parameters: [
+      "pointer",
+      "buffer",
+      "pointer",
+      "pointer",
+      "pointer",
+      "pointer",
+      "pointer",
+    ],
+    result: "u32",
+  },
+  // Since 2.26.
+  g_dbus_connection_unregister_object: {
+    parameters: ["pointer", "u32"],
+    result: "gboolean",
+  },
+  // Since 2.26. Trailing GError**.
+  g_dbus_connection_emit_signal: {
+    parameters: [
+      "pointer",
+      "buffer",
+      "buffer",
+      "buffer",
+      "buffer",
+      "pointer",
+      "pointer",
+    ],
+    result: "gboolean",
+  },
+  // Since 2.26. callback has notified scope. user_data_free_func has async scope.
+  g_dbus_connection_signal_subscribe: {
+    parameters: [
+      "pointer",
+      "buffer",
+      "buffer",
+      "buffer",
+      "buffer",
+      "buffer",
+      "i32",
+      "pointer",
+      "pointer",
+      "pointer",
+    ],
+    result: "u32",
+  },
+  // Since 2.26.
+  g_dbus_connection_signal_unsubscribe: {
+    parameters: ["pointer", "u32"],
+    result: "void",
+  },
+  // Since 2.26. name_appeared_handler has notified scope. name_vanished_handler has notified scope. user_data_free_func has async scope.
+  g_bus_watch_name_on_connection: {
+    parameters: [
+      "pointer",
+      "buffer",
+      "i32",
+      "pointer",
+      "pointer",
+      "pointer",
+      "pointer",
+    ],
+    result: "u32",
+  },
+  // Since 2.26.
+  g_bus_unwatch_name: { parameters: ["u32"], result: "void" },
+  // Since 2.26. Trailing GError**. Return transfer full.
+  g_dbus_node_info_new_for_xml: {
+    parameters: ["buffer", "pointer"],
+    result: "pointer",
+  },
+  // Since 2.26.
+  g_dbus_node_info_lookup_interface: {
+    parameters: ["pointer", "buffer"],
+    result: "pointer",
+  },
+  // Since 2.26.
+  g_dbus_node_info_unref: { parameters: ["pointer"], result: "void" },
+  // Since 2.26.
+  g_dbus_method_invocation_return_value: {
+    parameters: ["pointer", "pointer"],
+    result: "void",
+  },
+  // Since 2.26.
+  g_dbus_method_invocation_return_dbus_error: {
+    parameters: ["pointer", "buffer", "buffer"],
+    result: "void",
+  },
   g_app_info_get_executable: { parameters: ["pointer"], result: "pointer" },
   // Since 2.34.
   g_desktop_app_info_get_startup_wm_class: {

@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <repository version="1.2" xmlns:c="http://www.gtk.org/introspection/c/1.0" xmlns:glib="http://www.gtk.org/introspection/glib/1.0" xmlns="http://www.gtk.org/introspection/core/1.0">
-  <!-- Signature-only snapshot of GLib-2.0.gir from GLib 2.90.1. -->
-  <!-- Upstream SHA-256 a22e69786201f071d5d40666c6cac06ca60b48fa3e6f13c90c44ad8f3999e7c7 -->
+  <!-- Signature-only snapshot of GLib-2.0.gir from GLib 2.90.2. -->
+  <!-- Upstream SHA-256 c3a9e5d566608d66e80fd364649380aae9e2179e5107fca5414928e9b78df1c8 -->
   <namespace name="GLib" version="2.0">
     <record name="Bytes" c:type="GBytes" opaque="1" copy-function="g_bytes_ref" free-function="g_bytes_unref" version="2.32" glib:type-name="GBytes" glib:get-type="g_bytes_get_type" c:symbol-prefix="bytes">
       <constructor name="new" c:identifier="g_bytes_new" version="2.32">
@@ -493,6 +493,16 @@
         </parameters>
       </method>
       <method name="ref_sink" c:identifier="g_variant_ref_sink" version="2.24">
+        <return-value transfer-ownership="full">
+          <type name="Variant" c:type="GVariant*"/>
+        </return-value>
+        <parameters>
+          <instance-parameter name="value" transfer-ownership="none">
+            <type name="Variant" c:type="GVariant*"/>
+          </instance-parameter>
+        </parameters>
+      </method>
+      <method name="take_ref" c:identifier="g_variant_take_ref">
         <return-value transfer-ownership="full">
           <type name="Variant" c:type="GVariant*"/>
         </return-value>

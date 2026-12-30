@@ -124,6 +124,8 @@ export const glibSymbols = {
   g_variant_ref: { parameters: ["pointer"], result: "pointer" },
   // Since 2.24. Return transfer full.
   g_variant_ref_sink: { parameters: ["pointer"], result: "pointer" },
+  // Since 2.24. Return transfer full.
+  g_variant_take_ref: { parameters: ["pointer"], result: "pointer" },
   g_set_prgname: { parameters: ["buffer"], result: "void" },
   // Since 2.2.
   g_set_application_name: { parameters: ["buffer"], result: "void" },

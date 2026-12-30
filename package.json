@@ -10,7 +10,8 @@
     "./gio": "./src/high/gio.ts",
     "./glib": "./src/high/glib.ts",
     "./gobject": "./src/high/gobject.ts",
-    "./cairo": "./src/high/cairo.ts"
+    "./cairo": "./src/high/cairo.ts",
+    "./tray": "./src/high/tray.ts"
   },
   "dependencies": {
     "@sigma/deno-compat": "npm:@jsr/sigma__deno-compat@^0.25.0"

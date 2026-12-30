@@ -29,7 +29,12 @@ import {
   type SubprocessMethods,
   subprocessMethods,
 } from "./generated/gio.ts";
-import { applyGenerated } from "./wrappers.ts";
+import {
+  applyGenerated,
+  asyncCall,
+  ErrorSlot,
+  notifiedCallback,
+} from "./wrappers.ts";
 
 // ============================================================================
 // GIO Enums and Constants
@@ -1120,6 +1125,37 @@ export class Variant {
     return new Variant(ptr!);
   }
 
+  /**
+   * Read a value from GVariant's text format, e.g. `(uint32 1, ["a"])`.
+   * `type` is its D-Bus signature, for text that doesn't say it by itself.
+   * Throws a `GError` when the text isn't valid. `JSON.stringify` quotes a
+   * string the way this format expects.
+   */
+  static parse(text: string, type?: string): Variant {
+    // A GVariantType* is its type string.
+    const signature = type === undefined ? null : fixedCstr(type);
+    const error = new ErrorSlot();
+    const ptr = glib.symbols.g_variant_parse(
+      signature && Deno.UnsafePointer.of(signature),
+      cstr(text),
+      null,
+      null,
+      error.pointer,
+    );
+    error.check();
+    return new Variant(ptr);
+  }
+
+  /** The value in GVariant's text format, with its types. */
+  print(): string {
+    const ptr = glib.symbols.g_variant_print(this.ptr, true);
+    try {
+      return readCStr(ptr);
+    } finally {
+      glib.symbols.g_free(ptr);
+    }
+  }
+
   static newTuple(children: Variant[]): Variant {
     const ptrs = new BigUint64Array(children.length);
     for (let i = 0; i < children.length; i++) {
@@ -1186,4 +1222,360 @@ export class Variant {
   unref(): void {
     glib.symbols.g_variant_unref(this.ptr);
   }
+
+  /**
+   * Own the value outright: a new one starts out "floating", and would
+   * otherwise belong to the first GLib function it is passed to.
+   * @internal
+   */
+  take(): this {
+    glib.symbols.g_variant_take_ref(this.ptr);
+    return this;
+  }
+}
+
+/** A C string of at least 128 bytes, so the engine keeps it at a fixed address. */
+function fixedCstr(text: string): Uint8Array<ArrayBuffer> {
+  const bytes = cstr(text);
+  const buffer = new Uint8Array(Math.max(128, bytes.length));
+  buffer.set(bytes);
+  return buffer;
+}
+
+/** What an object exported with `DBusConnection.exportObject` answers. */
+export interface DBusServiceHandlers {
+  /**
+   * Methods by name. They receive the arguments as a tuple, borrowed for the
+   * call, and return the reply as a tuple, or nothing for an empty reply. The
+   * reply is released once sent. What they throw is sent back as an error.
+   */
+  methods?: Record<string, (args: Variant) => Variant | void>;
+  /** Values of the interface's readable properties; see `setProperty`. */
+  properties?: Record<string, Variant>;
+}
+
+/** An interface this process offers on the bus. */
+export class DBusService {
+  readonly #connection: DBusConnection;
+  readonly #path: string;
+  readonly #interface: string;
+  readonly #methods: NonNullable<DBusServiceHandlers["methods"]>;
+  /** Property values in GVariant's text format. */
+  readonly #properties = new Map<string, string>();
+  #id = 0;
+
+  /** @internal Use `DBusConnection.exportObject`. */
+  constructor(
+    connection: DBusConnection,
+    path: string,
+    xml: string,
+    interfaceName: string,
+    handlers: DBusServiceHandlers,
+  ) {
+    this.#connection = connection;
+    this.#path = path;
+    this.#interface = interfaceName;
+    this.#methods = handlers.methods ?? {};
+    for (const [name, value] of Object.entries(handlers.properties ?? {})) {
+      this.setProperty(name, value);
+    }
+
+    const error = new ErrorSlot();
+    const node = gio.symbols.g_dbus_node_info_new_for_xml(
+      cstr(xml),
+      error.pointer,
+    );
+    error.check();
+    try {
+      const info = gio.symbols.g_dbus_node_info_lookup_interface(
+        node,
+        cstr(interfaceName),
+      );
+      if (!info) throw new Error(`The XML doesn't describe ${interfaceName}`);
+      const [method, data, destroy] = notifiedCallback(
+        new Deno.UnsafeCallback(
+          {
+            parameters: [
+              "pointer",
+              "pointer",
+              "pointer",
+              "pointer",
+              "pointer",
+              "pointer",
+              "pointer",
+              "pointer",
+            ],
+            result: "void",
+          },
+          (_connection, _sender, _path, iface, name, args, invocation) =>
+            this.#answer(readCStr(iface), readCStr(name), args, invocation),
+        ),
+      );
+      // struct GDBusInterfaceVTable { method_call; get_property; set_property;
+      // gpointer padding[8]; }, which GIO copies. Without get_property, GIO
+      // hands property reads to method_call.
+      const vtable = new BigUint64Array(16);
+      vtable[0] = BigInt(Deno.UnsafePointer.value(method));
+      this.#id = gio.symbols.g_dbus_connection_register_object(
+        connection.ptr,
+        cstr(path),
+        info,
+        Deno.UnsafePointer.of(vtable),
+        data,
+        destroy,
+        error.pointer,
+      );
+      error.check();
+    } finally {
+      gio.symbols.g_dbus_node_info_unref(node);
+    }
+  }
+
+  #answer(
+    iface: string,
+    name: string,
+    args: Deno.PointerValue,
+    invocation: Deno.PointerValue,
+  ): void {
+    let reply: Variant | void;
+    try {
+      reply = iface === "org.freedesktop.DBus.Properties"
+        ? this.#property(name, new Variant(args))
+        : this.#call(name, new Variant(args));
+    } catch (e) {
+      gio.symbols.g_dbus_method_invocation_return_dbus_error(
+        invocation,
+        cstr("org.freedesktop.DBus.Error.Failed"),
+        cstr(e instanceof Error ? e.message : String(e)),
+      );
+      return;
+    }
+    reply?.take();
+    gio.symbols.g_dbus_method_invocation_return_value(
+      invocation,
+      reply ? reply.ptr : null,
+    );
+    reply?.unref();
+  }
+
+  #call(name: string, args: Variant): Variant | void {
+    const method = this.#methods[name];
+    if (!method) throw new Error(`${name} isn't implemented`);
+    return method(args);
+  }
+
+  #property(method: string, args: Variant): Variant {
+    if (method === "GetAll") {
+      const entries = [...this.#properties].map(([name, value]) =>
+        `${JSON.stringify(name)}: <${value}>`
+      );
+      return Variant.parse(`({${entries.join(", ")}},)`, "(a{sv})");
+    }
+    if (method !== "Get") throw new Error("Properties are read-only");
+    const child = args.getChildValue(1)!;
+    const name = child.getString()!;
+    child.unref();
+    const value = this.#properties.get(name);
+    if (value === undefined) throw new Error(`${name} has no value`);
+    return Variant.parse(`(<${value}>,)`);
+  }
+
+  /**
+   * Set what a property reads as. This tells nobody: emit the signal the
+   * interface defines for it. The value is released.
+   */
+  setProperty(name: string, value: Variant): void {
+    this.#properties.set(name, value.take().print());
+    value.unref();
+  }
+
+  /** Emit one of the interface's signals. The arguments, a tuple, are released. */
+  emit(signal: string, args?: Variant): void {
+    args?.take();
+    const error = new ErrorSlot();
+    gio.symbols.g_dbus_connection_emit_signal(
+      this.#connection.ptr,
+      null,
+      cstr(this.#path),
+      cstr(this.#interface),
+      cstr(signal),
+      args?.ptr ?? null,
+      error.pointer,
+    );
+    args?.unref();
+    error.check();
+  }
+
+  /** Stop offering the object. */
+  unexport(): void {
+    if (!this.#id) return;
+    gio.symbols.g_dbus_connection_unregister_object(
+      this.#connection.ptr,
+      this.#id,
+    );
+    this.#id = 0;
+  }
+}
+
+/** A connection to a message bus, to call, watch and offer services. */
+export class DBusConnection extends GObject {
+  /** The bus every program of this user's session shares. Throws without one. */
+  static session(): DBusConnection {
+    if (!gio.symbols.g_bus_get_sync) {
+      throw new Error("D-Bus is not available on this platform");
+    }
+    const error = new ErrorSlot();
+    const ptr = gio.symbols.g_bus_get_sync(
+      BusType.SESSION,
+      null,
+      error.pointer,
+    );
+    error.check();
+    return new DBusConnection(ptr);
+  }
+
+  /** The bus's name for this connection, such as `:1.42`. */
+  getUniqueName(): string {
+    return readCStr(
+      gio.symbols.g_dbus_connection_get_unique_name(this.ptr),
+    );
+  }
+
+  /**
+   * Call a method, and resolve with its reply, a tuple to `unref()`. Rejects
+   * with a `GError` when the call fails. `args`, a tuple, is released.
+   */
+  call(
+    name: string,
+    path: string,
+    interfaceName: string,
+    method: string,
+    args?: Variant,
+  ): Promise<Variant> {
+    args?.take();
+    const reply = asyncCall(
+      (callback) =>
+        gio.symbols.g_dbus_connection_call(
+          this.ptr,
+          cstr(name),
+          cstr(path),
+          cstr(interfaceName),
+          cstr(method),
+          args?.ptr ?? null,
+          null,
+          DBusCallFlags.NONE,
+          -1,
+          null,
+          callback,
+          null,
+        ),
+      (result, error) =>
+        gio.symbols.g_dbus_connection_call_finish(
+          this.ptr,
+          result,
+          error.pointer,
+        ),
+    );
+    args?.unref();
+    return reply.then((ptr) => new Variant(ptr));
+  }
+
+  /**
+   * Offer the interface `interfaceName`, as described by the introspection
+   * `xml`, on the object `path`. Throws a `GError` if it's already offered.
+   */
+  exportObject(
+    path: string,
+    xml: string,
+    interfaceName: string,
+    handlers: DBusServiceHandlers,
+  ): DBusService {
+    return new DBusService(this, path, xml, interfaceName, handlers);
+  }
+
+  /** Call `callback` on a service's signal. Returns a function to stop. */
+  onSignal(
+    name: string,
+    path: string,
+    interfaceName: string,
+    signal: string,
+    callback: () => void,
+  ): () => void {
+    const [handler, data, destroy] = notifiedCallback(
+      new Deno.UnsafeCallback(
+        {
+          parameters: [
+            "pointer",
+            "pointer",
+            "pointer",
+            "pointer",
+            "pointer",
+            "pointer",
+            "pointer",
+          ],
+          result: "void",
+        },
+        () => callback(),
+      ),
+    );
+    const id = gio.symbols.g_dbus_connection_signal_subscribe(
+      this.ptr,
+      cstr(name),
+      cstr(interfaceName),
+      cstr(signal),
+      cstr(path),
+      null,
+      0, // G_DBUS_SIGNAL_FLAGS_NONE
+      handler,
+      data,
+      destroy,
+    );
+    return once(() =>
+      gio.symbols.g_dbus_connection_signal_unsubscribe(this.ptr, id)
+    );
+  }
+
+  /**
+   * Watch whether a service is on the bus: `callback` runs once with the
+   * current answer, then on each change. Returns a function to stop.
+   */
+  watchName(name: string, callback: (present: boolean) => void): () => void {
+    const appeared = new Deno.UnsafeCallback(
+      {
+        parameters: ["pointer", "pointer", "pointer", "pointer"],
+        result: "void",
+      },
+      () => callback(true),
+    );
+    const vanished = new Deno.UnsafeCallback(
+      { parameters: ["pointer", "pointer", "pointer"], result: "void" },
+      () => callback(false),
+    );
+    const [handler, data, destroy] = notifiedCallback({
+      pointer: appeared.pointer,
+      close() {
+        appeared.close();
+        vanished.close();
+      },
+    });
+    const id = gio.symbols.g_bus_watch_name_on_connection(
+      this.ptr,
+      cstr(name),
+      0, // G_BUS_NAME_WATCHER_FLAGS_NONE
+      handler,
+      vanished.pointer,
+      data,
+      destroy,
+    );
+    return once(() => gio.symbols.g_bus_unwatch_name(id));
+  }
+}
+
+function once(run: () => void): () => void {
+  let done = false;
+  return () => {
+    if (done) return;
+    done = true;
+    run();
+  };
 }

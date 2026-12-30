@@ -10,7 +10,8 @@
     "./gio": "./src/high/gio.ts",
     "./glib": "./src/high/glib.ts",
     "./gobject": "./src/high/gobject.ts",
-    "./cairo": "./src/high/cairo.ts"
+    "./cairo": "./src/high/cairo.ts",
+    "./tray": "./src/high/tray.ts"
   },
   "license": "MIT",
   "minimumDependencyAge": {
@@ -33,6 +34,7 @@
     "gir:check": "deno run --allow-read=tools/gir,src/low/generated,src/high/generated --allow-run=deno tools/generate_gir.ts --check",
     "gir:refresh": "deno run --allow-read --allow-write=tools/gir,src/low/generated,src/high/generated --allow-run=deno tools/generate_gir.ts --refresh-from",
     "gir:test": "deno test --allow-read=tools/gir tools/generate_gir_test.ts",
+    "test:tray": "JSGTK_PRIVATE_BUS=1 dbus-run-session -- deno run --allow-ffi --allow-env test/tray.ts && JSGTK_PRIVATE_BUS=1 dbus-run-session -- bun test/tray.ts && JSGTK_PRIVATE_BUS=1 dbus-run-session -- node test/tray.ts",
     "test:wayland": "deno run --allow-env --allow-sys=homedir --allow-read --allow-write --allow-ffi --allow-run=deno,bun,node,dbus-daemon,mutter test/wayland_focus_driver.ts"
   },
   "nodeModulesDir": "auto"

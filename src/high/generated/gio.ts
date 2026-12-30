@@ -19,6 +19,7 @@ import type {
   AppLaunchContext,
   AsyncResult,
   Cancellable,
+  DBusConnection,
   File,
   InputStream,
   OutputStream,
@@ -265,7 +266,7 @@ export interface DBusProxyMethods {
   /**
    * Gets the connection `proxy` is for.
    */
-  getConnection(): GObject;
+  getConnection(): DBusConnection;
   /**
    * Gets the timeout to use if -1 (specifying default timeout) is
    * passed as `timeoutMsec` in the g_dbus_proxy_call() and
@@ -364,8 +365,8 @@ export interface DBusProxyMethods {
 
 /** Implementations of {@linkcode DBusProxyMethods}. */
 export const dBusProxyMethods: DBusProxyMethods & ThisType<GObject> = {
-  getConnection(this: GObject): GObject {
-    return borrowed<GObject>(
+  getConnection(this: GObject): DBusConnection {
+    return borrowed<DBusConnection>(
       (gio.symbols.g_dbus_proxy_get_connection ??
         missing("g_dbus_proxy_get_connection", "2.26"))(this.ptr),
     )!;

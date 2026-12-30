@@ -9,10 +9,13 @@
 import {
   BusType,
   DBusCallFlags,
+  DBusConnection,
   DBusProxy,
   DBusProxyFlags,
   Variant,
 } from "../src/high/gio.ts";
+import { GError } from "../src/high/glib.ts";
+import { glib } from "../src/low/glib.ts";
 
 function assert(condition: boolean, message: string) {
   if (!condition) {
@@ -250,3 +253,155 @@ Deno.test({
     assert(proxy !== null, "Portal Inhibit proxy created");
   },
 });
+
+Deno.test({
+  name: "Variant: parse and print",
+  ...testOptions,
+  fn() {
+    const quoted = 'It\'s "quoted" \\ ü\n';
+    const variant = Variant.parse(`(${JSON.stringify(quoted)}, 7)`, "(su)");
+    const text = variant.getChildValue(0)!;
+    const number = variant.getChildValue(1)!;
+    assertEquals(text.getString(), quoted, "String survives");
+    assertEquals(number.getUint32(), 7, "Number takes the given type");
+    assertEquals(
+      Variant.parse("[]", "as").print(),
+      "@as []",
+      "Printed with its type",
+    );
+    text.unref();
+    number.unref();
+    variant.unref();
+
+    let error: unknown;
+    try {
+      Variant.parse("(", "(u)");
+    } catch (e) {
+      error = e;
+    }
+    assert(error instanceof GError, "Invalid text throws a GError");
+  },
+});
+
+Deno.test({
+  name: "DBusConnection: offer, call and watch a service",
+  ignore: !hasSessionBus,
+  ...testOptions,
+  async fn() {
+    const bus = DBusConnection.session();
+    const self = bus.getUniqueName();
+    const path = "/com/example/Test";
+    const iface = "com.example.Test";
+    const service = bus.exportObject(
+      path,
+      `<node><interface name="${iface}">
+        <property name="Size" type="u" access="read"/>
+        <property name="Missing" type="u" access="read"/>
+        <method name="Greet">
+          <arg type="s" direction="in"/><arg type="s" direction="out"/>
+        </method>
+        <method name="Nothing"/>
+        <method name="Fail"/>
+        <signal name="Changed"><arg type="u"/></signal>
+      </interface></node>`,
+      iface,
+      {
+        properties: { Size: Variant.newUint32(1) },
+        methods: {
+          Greet: (args) => {
+            const name = args.getChildValue(0)!;
+            const reply = `Hello ${name.getString()}`;
+            name.unref();
+            return Variant.newTuple([Variant.newString(reply)]);
+          },
+          Nothing: () => {},
+          Fail: () => {
+            throw new Error("on purpose");
+          },
+        },
+      },
+    );
+    const call = async (
+      method: string,
+      args?: Variant,
+      on = iface,
+      at = path,
+    ) => {
+      const reply = await pump(bus.call(self, at, on, method, args));
+      const text = reply.print();
+      reply.unref();
+      return text;
+    };
+    const failure = (method: string, args?: Variant, on = iface) =>
+      call(method, args, on).then(() => "", (e) => String(e.message));
+    const properties = "org.freedesktop.DBus.Properties";
+
+    // Arguments and replies both as new ("floating") and as parsed values.
+    for (let i = 0; i < 20; i++) {
+      const args = i % 2
+        ? Variant.parse('("Ada",)')
+        : Variant.newTuple([Variant.newString("Ada")]);
+      assertEquals(await call("Greet", args), "('Hello Ada',)", "Greet");
+    }
+    assertEquals(await call("Nothing"), "()", "An empty reply");
+    assert((await failure("Fail")).includes("on purpose"), "Error is sent");
+
+    service.setProperty("Size", Variant.newUint32(5));
+    assertEquals(
+      await call("Get", Variant.parse(`("${iface}", "Size")`), properties),
+      "(<uint32 5>,)",
+      "Get reads the property",
+    );
+    assertEquals(
+      await call("GetAll", Variant.parse(`("${iface}",)`), properties),
+      "({'Size': <uint32 5>},)",
+      "GetAll lists it",
+    );
+    assert(
+      (await failure(
+        "Get",
+        Variant.parse(`("${iface}", "Missing")`),
+        properties,
+      )).includes("no value"),
+      "A property without a value is an error",
+    );
+
+    let changes = 0;
+    const stopSignal = bus.onSignal(self, path, iface, "Changed", () => {
+      changes++;
+    });
+    service.emit("Changed", Variant.parse("(uint32 1,)"));
+    service.emit("Changed", Variant.newTuple([Variant.newUint32(2)]));
+    await call("Nothing");
+    await pump(new Promise((resolve) => setTimeout(resolve, 20)));
+    assertEquals(changes, 2, "Signals arrive");
+    stopSignal();
+    stopSignal();
+
+    const seen: string[] = [];
+    const stops = ["org.freedesktop.DBus", "com.example.Absent"].map((name) =>
+      bus.watchName(name, (present) => seen.push(`${name} ${present}`))
+    );
+    await pump(new Promise((resolve) => setTimeout(resolve, 50)));
+    assertEquals(
+      seen.sort().join(),
+      "com.example.Absent false,org.freedesktop.DBus true",
+      "Watching answers right away",
+    );
+    for (const stop of stops) stop();
+
+    service.unexport();
+    assert((await failure("Nothing")) !== "", "Gone once unexported");
+  },
+});
+
+/** Run the GLib main context until a promise settles. */
+async function pump<T>(promise: Promise<T>): Promise<T> {
+  let settled = false;
+  promise.then(() => (settled = true), () => (settled = true));
+  while (!settled) {
+    while (glib.symbols.g_main_context_iteration(null, false));
+    await new Promise((resolve) => setTimeout(resolve, 1));
+  }
+  return promise;
+}

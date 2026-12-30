@@ -45,6 +45,7 @@
 - `src/high/cairo.ts` - Cairo graphics context wrapper
 - `src/high/eventloop.ts` - Event loop for async/await integration
 - `src/high/app_indicator.ts` - App indicator wrapper (Linux system tray)
+- `src/high/tray.ts` - Tray icons over D-Bus, without GTK 3
 
 ### Low-Level FFI Layer (Internal)
 

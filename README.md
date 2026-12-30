@@ -463,6 +463,26 @@ openButton.onClick(() => {
 while `EventLoop` runs. For an explicit application, pass `File` objects and the
 context to `app.launch(files, context)`.
 
+### Tray icons
+
+`TrayIcon` shows an icon in the desktop's tray over D-Bus, in the same process
+as GTK 4 and without another library. KDE, XFCE, most Wayland bars and GNOME
+with the AppIndicator extension support it; `ready` says if this desktop does.
+It needs `EventLoop`.
+
+```typescript
+import { TrayIcon } from "@sigmasd/gtk/tray";
+
+const tray = new TrayIcon({
+  id: "com.example.App",
+  title: "Example",
+  icon: "com.example.App",
+  onActivate: () => window.present(),
+  menu: [{ label: "Quit", onActivate: () => app.quit() }],
+});
+if (!(await tray.ready)) console.log("This desktop has no tray");
+```
+
 ### Native preferences
 
 `PreferencesDialog` presents `PreferencesPage` groups inside a parent window.
@@ -528,6 +548,7 @@ gtk/
 │   │   ├── eventloop.ts   # Event loop for async/await
 │   │   ├── eventloop_worker.ts # Bun's g_poll worker for the event loop
 │   │   ├── app_indicator.ts # App indicator wrapper
+│   │   ├── tray.ts        # Tray icons over D-Bus
 │   │   └── generated/     # Methods and signal helpers generated from GIR
 │   ├── low/               # Low-level FFI layer (Internal)
 │   │   ├── gtk4.ts, adw.ts, gio.ts, … # One loader per library
