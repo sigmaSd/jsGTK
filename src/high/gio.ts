@@ -1246,10 +1246,10 @@ function fixedCstr(text: string): Uint8Array<ArrayBuffer> {
 export interface DBusServiceHandlers {
   /**
    * Methods by name. They receive the arguments as a tuple, borrowed for the
-   * call, and return the reply as a tuple, or nothing for an empty reply. The
+   * call, and the caller's name on the bus, and return the reply as a tuple, or nothing for an empty reply. The
    * reply is released once sent. What they throw is sent back as an error.
    */
-  methods?: Record<string, (args: Variant) => Variant | void>;
+  methods?: Record<string, (args: Variant, sender: string) => Variant | void>;
   /** Values of the interface's readable properties; see `setProperty`. */
   properties?: Record<string, Variant>;
 }
@@ -1307,8 +1307,14 @@ export class DBusService {
             ],
             result: "void",
           },
-          (_connection, _sender, _path, iface, name, args, invocation) =>
-            this.#answer(readCStr(iface), readCStr(name), args, invocation),
+          (_connection, sender, _path, iface, name, args, invocation) =>
+            this.#answer(
+              readCStr(sender),
+              readCStr(iface),
+              readCStr(name),
+              args,
+              invocation,
+            ),
         ),
       );
       // struct GDBusInterfaceVTable { method_call; get_property; set_property;
@@ -1332,6 +1338,7 @@ export class DBusService {
   }
 
   #answer(
+    sender: string,
     iface: string,
     name: string,
     args: Deno.PointerValue,
@@ -1341,7 +1348,7 @@ export class DBusService {
     try {
       reply = iface === "org.freedesktop.DBus.Properties"
         ? this.#property(name, new Variant(args))
-        : this.#call(name, new Variant(args));
+        : this.#call(name, new Variant(args), sender);
     } catch (e) {
       gio.symbols.g_dbus_method_invocation_return_dbus_error(
         invocation,
@@ -1358,10 +1365,10 @@ export class DBusService {
     reply?.unref();
   }
 
-  #call(name: string, args: Variant): Variant | void {
+  #call(name: string, args: Variant, sender: string): Variant | void {
     const method = this.#methods[name];
     if (!method) throw new Error(`${name} isn't implemented`);
-    return method(args);
+    return method(args, sender);
   }
 
   #property(method: string, args: Variant): Variant {
@@ -1432,6 +1439,38 @@ export class DBusConnection extends GObject {
     );
     error.check();
     return new DBusConnection(ptr);
+  }
+
+  /**
+   * A connection to the session bus of its own, to `close()` when done. What
+   * it offered then goes away for everyone. Throws without a session bus.
+   */
+  static openSession(): DBusConnection {
+    const error = new ErrorSlot();
+    const address = gio.symbols.g_dbus_address_get_for_bus_sync(
+      BusType.SESSION,
+      null,
+      error.pointer,
+    );
+    error.check();
+    try {
+      const ptr = gio.symbols.g_dbus_connection_new_for_address_sync(
+        cstr(readCStr(address)),
+        1 | 8, // AUTHENTICATION_CLIENT | MESSAGE_BUS_CONNECTION
+        null,
+        null,
+        error.pointer,
+      );
+      error.check();
+      return new DBusConnection(ptr);
+    } finally {
+      glib.symbols.g_free(address);
+    }
+  }
+
+  /** Close a connection from `openSession()`; the shared one must stay open. */
+  close(): void {
+    gio.symbols.g_dbus_connection_close_sync(this.ptr, null, null);
   }
 
   /** The bus's name for this connection, such as `:1.42`. */

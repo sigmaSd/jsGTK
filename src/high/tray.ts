@@ -62,7 +62,6 @@ const ITEM_XML = `<node><interface name="${ITEM}">
   <signal name="NewTitle"/>
   <signal name="NewIcon"/>
   <signal name="NewToolTip"/>
-  <signal name="NewStatus"><arg type="s"/></signal>
 </interface></node>`;
 
 const MENU_XML = `<node><interface name="${MENU}">
@@ -228,7 +227,9 @@ export class TrayIcon {
     this.ready = new Promise((resolve) => (this.#settle = resolve));
     let connection: DBusConnection;
     try {
-      connection = DBusConnection.session();
+      // Its own, because panels only drop an icon once the connection that
+      // registered it closes.
+      connection = DBusConnection.openSession();
     } catch {
       this.#setAvailable(false);
       return;
@@ -291,17 +292,12 @@ export class TrayIcon {
 
   /** Remove the icon. It can't be shown again; create another. */
   close(): void {
-    if (this.#item) {
-      // The connection usually outlives the icon, and panels only notice a
-      // connection that closes: tell them to hide it.
-      this.#item.setProperty("Status", string("Passive"));
-      this.#item.emit("NewStatus", Variant.parse('("Passive",)'));
-    }
     this.#asked++;
     for (const stop of this.#stops) stop();
     this.#stops = [];
     this.#item?.unexport();
     this.#menu?.unexport();
+    this.#connection?.close();
     this.#item = null;
     this.#menu = null;
     this.#connection = null;

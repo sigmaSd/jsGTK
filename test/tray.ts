@@ -33,7 +33,8 @@ const loop = (async () => {
 const settle = () => new Promise((resolve) => setTimeout(resolve, 60));
 
 const bus = DBusConnection.session();
-const self = bus.getUniqueName();
+/** The icon's name on the bus. */
+let self = "";
 
 async function call(
   name: string,
@@ -107,7 +108,8 @@ const watcher = bus.exportObject(
   {
     properties: { IsStatusNotifierHostRegistered: Variant.parse(hosted) },
     methods: {
-      RegisterStatusNotifierItem: (args) => {
+      RegisterStatusNotifierItem: (args, sender) => {
+        self = sender;
         registered.push(args.print());
       },
     },
@@ -233,16 +235,21 @@ equal([registered.length, tray.available], [2, true], "registers again");
 tray.close();
 equal(tray.available, false, "closed");
 equal(
-  await item("Title").then(() => "", () => "gone"),
-  "gone",
-  "nothing left on the bus",
+  await daemon("NameHasOwner", `("${self}",)`, "(s)"),
+  "(false,)",
+  "off the bus, which is what panels watch",
 );
+const closed = self;
 const second = new TrayIcon({
   id: "com.example.Tray",
   title: "Second",
   icon: "x",
 });
-equal(await second.ready, true, "another icon can follow");
+equal(
+  [await second.ready, self !== closed],
+  [true, true],
+  "another icon can follow, as a new one to the panel",
+);
 second.close();
 running = false;
 await loop;

@@ -1437,6 +1437,19 @@ cancellable signal should not do something that can block.
           </parameter>
         </parameters>
       </method>
+      <method name="close_sync" c:identifier="g_dbus_connection_close_sync" version="2.26" throws="1" glib:async-func="close">
+        <return-value transfer-ownership="none">
+          <type name="gboolean" c:type="gboolean"/>
+        </return-value>
+        <parameters>
+          <instance-parameter name="connection" transfer-ownership="none">
+            <type name="DBusConnection" c:type="GDBusConnection*"/>
+          </instance-parameter>
+          <parameter name="cancellable" transfer-ownership="none" nullable="1" allow-none="1">
+            <type name="Cancellable" c:type="GCancellable*"/>
+          </parameter>
+        </parameters>
+      </method>
       <method name="emit_signal" c:identifier="g_dbus_connection_emit_signal" version="2.26" throws="1">
         <return-value transfer-ownership="none">
           <type name="gboolean" c:type="gboolean"/>
@@ -7046,6 +7059,19 @@ g_subprocess_wait_async().
         </parameter>
         <parameter name="user_data_free_func" transfer-ownership="none" nullable="1" allow-none="1" scope="async">
           <type name="GLib.DestroyNotify" c:type="GDestroyNotify"/>
+        </parameter>
+      </parameters>
+    </function>
+    <function name="dbus_address_get_for_bus_sync" c:identifier="g_dbus_address_get_for_bus_sync" version="2.26" throws="1">
+      <return-value transfer-ownership="full">
+        <type name="utf8" c:type="gchar*"/>
+      </return-value>
+      <parameters>
+        <parameter name="bus_type" transfer-ownership="none">
+          <type name="BusType" c:type="GBusType"/>
+        </parameter>
+        <parameter name="cancellable" transfer-ownership="none" nullable="1" allow-none="1">
+          <type name="Cancellable" c:type="GCancellable*"/>
         </parameter>
       </parameters>
     </function>
